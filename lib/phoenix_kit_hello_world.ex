@@ -123,11 +123,25 @@ defmodule PhoenixKitHelloWorld do
   | `email_templates/0`          | No        | no   | Email templates the admin can preview and edit            |
   | `job_kinds/0`                | No        | no   | Kinds of long-running run shown under Admin → Jobs        |
   | `api_tools/0`                | No        | no   | REST operations core builds from this module's tools      |
+  | `api_problems/0`             | No        | no   | Error codes this module's API tools answer with           |
+  | `file_references/0`          | No        | no   | Columns pointing at stored files (orphan check skips them)|
+  | `expected_schema/0`          | No        | no   | Manifest of own tables for `phoenix_kit.repair` / doctor  |
+  | `header_widgets/0`           | No        | no   | Sticky LiveViews in the admin header, before the bell     |
+  | `profile_settings_tabs/0`    | No        | no   | Tabs in the signed-in user's settings strip               |
 
-  Two further integrations are **duck-typed** — plain functions another
-  package discovers at runtime, with no behaviour and no `@impl`:
-  `phoenix_kit_widgets/0` (dashboards) and `phoenix_kit_project_extensions/0`
-  (projects). Both are implemented below.
+  Cores newer than this module's floor add `person_actions/2`, `file_access_guard/2`,
+  `handoff_snapshot/1`, `handoff_apply/2` and `sign_in_methods/0`. They are optional
+  callbacks too; a module using one raises its core floor to the release that has it.
+
+  Further integrations are **duck-typed** — plain functions another package
+  (or core) discovers at runtime, with no behaviour, no `@impl` and no
+  dependency on that package: `phoenix_kit_widgets/0` (dashboards),
+  `phoenix_kit_project_extensions/0` (projects), `console_items/0` (what a
+  site shares with a PhoenixKit Console, read by core's
+  `PhoenixKit.ConsoleAgent`, core 3.13+; an older core never calls it) and
+  `automation_nodes/0` (nodes offered to `phoenix_kit_automation`
+  workflows). All four are implemented below, and each does nothing on a
+  host without the package that reads it.
   """
 
   use PhoenixKit.Module
@@ -606,6 +620,111 @@ defmodule PhoenixKitHelloWorld do
         default_enabled: false
       }
     ]
+  end
+
+  # ── Reference console items (PhoenixKit Console) ─────────────────────────
+  #
+  # A linked site shares what its modules declare here with a PhoenixKit
+  # Console. Core's `PhoenixKit.ConsoleAgent.Items` finds this function by
+  # name (core 3.13+; an older core never calls it), and its moduledoc is the
+  # contract: kinds, `every`, `sensitivity`, `priority`, limits. Nothing is
+  # sent until the site admin switches an item on in Settings → Console.
+  #
+  # Keys start with the module key and a dot (others are dropped). The
+  # console draws kinds, never module code, so no console needs this module
+  # installed. Titles are plain strings: the console shows them as sent.
+  # A collector runs on every due check-in with a 3 s limit (`timeout:` up to
+  # 15 s); one that raises sends that item as an error, never failing the
+  # check-in.
+  @doc false
+  def console_items do
+    [
+      %{
+        key: "hello_world.enabled",
+        kind: :status,
+        title: "Hello World",
+        description: "Whether the Hello World module is switched on",
+        every: :check_in,
+        sensitivity: :ops,
+        priority: :low,
+        collect: {__MODULE__, :console_status}
+      },
+      %{
+        key: "hello_world.demo_events_today",
+        kind: :stat,
+        title: "Hello World demo events today",
+        description: "Activity entries the Overview page logged since midnight UTC",
+        every: :hourly,
+        sensitivity: :ops,
+        unit: "events",
+        measure: :gauge,
+        priority: :low,
+        collect: {__MODULE__, :console_demo_events_today}
+      }
+    ]
+  end
+
+  @doc false
+  def console_status do
+    if enabled?(), do: {:ok, "Switched on"}, else: {:warning, "Switched off"}
+  end
+
+  @doc false
+  def console_demo_events_today do
+    import Ecto.Query
+
+    midnight = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+
+    from(a in PhoenixKit.Activity.Entry,
+      where: a.module == "hello_world" and a.inserted_at >= ^midnight,
+      select: count()
+    )
+    |> PhoenixKit.RepoHelper.repo().one()
+  end
+
+  # ── Reference automation node (phoenix_kit_automation) ───────────────────
+  #
+  # Nodes a workflow in `phoenix_kit_automation` can use. Its Registry finds
+  # this function by name; its `PhoenixKitAutomation.Node` moduledoc is the
+  # contract (every field, the return values of `run`, triggers). Plain data,
+  # so this module does not depend on Automation.
+  #
+  # `run` gets the item that reached the node, the node's settings with their
+  # templates filled from the item, and a context map; `{:ok, result}` puts
+  # the result into the item under the node's output key.
+  @doc false
+  def automation_nodes do
+    [
+      %{
+        key: "hello_world.greet",
+        name: "Greet",
+        description: "Add a greeting to the item",
+        details:
+          "Builds a greeting from the Name setting (a template, so it can use the item's fields) " <>
+            "and puts it in the item. A copy-from example of a node.",
+        category: "Hello World",
+        icon: "hero-hand-raised",
+        kind: :action,
+        inputs: ["in"],
+        outputs: ["out"],
+        settings: [
+          %{key: "name", label: "Name", type: :template, default: "{{ name }}", required: true}
+        ],
+        run: {__MODULE__, :automation_greet},
+        timeout: 5_000,
+        max_attempts: 1,
+        output: :put,
+        sample: %{"greeting" => "Hello, Ada!"}
+      }
+    ]
+  end
+
+  @doc false
+  def automation_greet(_item, settings, _ctx) do
+    case settings |> Map.get("name", "") |> to_string() |> String.trim() do
+      "" -> {:error, {:fatal, "Name is empty"}}
+      name -> {:ok, %{"greeting" => "Hello, #{name}!"}}
+    end
   end
 
   @impl PhoenixKit.Module

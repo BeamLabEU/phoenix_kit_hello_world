@@ -7,7 +7,7 @@ Guidance for AI agents working on `phoenix_kit_hello_world`.
 The PhoenixKit plugin-module template and showcase: a working example of the `PhoenixKit.Module` behaviour that a parent Phoenix app auto-discovers, kept deliberately minimal so it can be copied as the starting point for a real module. It ships four admin pages that demonstrate the most common patterns — **Overview** (module info plus a "Log demo event" button showing the canonical activity-logging pattern, a "Log moderation event" button gated on a sub-permission, and a greeting form whose save logs an update with what changed), **Events** (infinite-scroll activity feed filtered to `module: "hello_world"`), **Notifications** (sending, customizing and managing notifications), and **Components** (live showcase of core components with copy-paste snippets) — plus a reference dashboard widget and a reference project extension.
 
 - **Depends on:** `phoenix_kit` `>= 3.5.0 and < 4.0.0` (Hex), `phoenix_live_view` `~> 1.1` and `gettext` `~> 1.0` (the module's own backend). No sibling `phoenix_kit_*` deps. `rustler` is pulled as an optional dep so MDEx's Rust NIF can build from source on OTP versions that ship no compatible precompiled NIF (the same escape hatch core carries).
-- **Consumed by:** no package depends on it — it is the copy-from reference. At runtime `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0` and `phoenix_kit_projects` discovers `phoenix_kit_project_extensions/0`, both duck-typed, and core consumes `resource_links/0` and `notification_types/0`.
+- **Consumed by:** no package depends on it — it is the copy-from reference. At runtime `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0`, `phoenix_kit_projects` discovers `phoenix_kit_project_extensions/0`, `phoenix_kit_automation` discovers `automation_nodes/0`, and core's console agent (3.13+) discovers `console_items/0`, all duck-typed; core also consumes `resource_links/0` and `notification_types/0`.
 - **Admin surface:** parent tab `/admin/hello-world` plus four subtabs — Overview (same path), Events (`/events`), Components (`/components`), Notifications (`/notifications`). All in the `:admin_modules` sidebar group at priorities 640–644.
 - **Module key** `"hello_world"`; settings prefix `hello_world_` (one key today: `hello_world_enabled`).
 
@@ -239,6 +239,14 @@ Rules the component follows:
 - **A `:text` setting is rich content** from the host's editor. It is rendered through core's `<.markdown>`, which sanitises; never `raw/1`.
 - **The `context:` field borrows `"projects.project"`**, a kind `phoenix_kit_projects` owns, because this module owns no records. A module that owns the kind also supplies the field's `options:` and `phoenix_kit_dashboard_viewer_context/2`.
 - `hello_widget_test.exs` is pure `render_component` with no DB, which is also why this widget skips the in-component `enabled?/0` guard that data-querying widgets need.
+
+### Reference console items and automation node
+
+`console_items/0` (what a linked site shares with a PhoenixKit Console: a `:status` and an hourly `:stat`) and `automation_nodes/0` (one `:action` node, `hello_world.greet`) are the copy-from references for the two newest duck-typed catalogs. Contracts: core's `PhoenixKit.ConsoleAgent.Items` moduledoc and Automation's `PhoenixKitAutomation.Node` moduledoc. Neither package is a dependency, and both functions are called only by a core or package that knows them, so the floor stays where it is.
+
+- **Console keys start with `"hello_world."`**: core drops any other. Titles are plain strings (the console shows them as sent). A collector must answer quickly (3 s) and may raise: the item is sent as an error, the check-in goes on. Nothing is sent until a site admin switches an item on.
+- **The node's `run/3` returns `{:ok, result}`**, which Automation puts in the item under the node's output key; `{:error, {:fatal, _}}` stops retries.
+- `test/phoenix_kit_hello_world/console_and_automation_test.exs` checks the shapes both readers rely on; `console_count_test.exs` runs the counting collector against the database.
 
 ### Reference project extension
 
