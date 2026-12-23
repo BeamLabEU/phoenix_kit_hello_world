@@ -266,6 +266,7 @@ The hub renders the tab LV with `live_render` and this session contract:
 | `wrapper_class` | Class for the tab's outermost element; the hub passes `""` |
 | `mode`, `pubsub_topic`, `frame_ref` | The hub's emit contract: `mode` is an atom — `:navigate`, `:emit` or `:popup`; a tab that never navigates or opens a dialog ignores all three |
 | `host_paths` | `%{"new_task" => path}` — the hub's own pages, so a tab can link to them without naming its routes |
+| `intent` | `"add"` when the tab was opened from the hub's "Add to project…" menu (the tab then opens its own add form), otherwise `nil`; read at mount only |
 
 - **`can_write` comes from `permission_actions`.** The first action other than `:view` (here `:greet`) is the extension's write action; the hub resolves it for the viewer and passes the answer. A tab gates every mutating control *and* its handler on it, and treats anything but `true` as read-only.
 - The tab LV mounts **off-router**, so it must not define `handle_params/3`, has no `@phoenix_kit_current_scope`, and sets its own Gettext locale from the session.
