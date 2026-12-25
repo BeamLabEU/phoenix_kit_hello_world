@@ -1,12 +1,38 @@
 defmodule PhoenixKitHelloWorld.ConsoleCountTest do
   use PhoenixKitHelloWorld.DataCase, async: false
 
-  test "the demo-events item counts today's hello_world entries only" do
+  alias PhoenixKit.Activity
+  alias PhoenixKit.Activity.Entry
+
+  test "the demo-events item counts today's demo events of this module only" do
     before = PhoenixKitHelloWorld.console_demo_events_today()
 
-    {:ok, _} = PhoenixKit.Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
-    {:ok, _} = PhoenixKit.Activity.log("other_module", "other.thing", mode: "manual")
+    {:ok, _} = Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
+
+    # Not counted: another module's entry, another action of this module, and a
+    # demo event from before midnight UTC.
+    {:ok, _} = Activity.log("other_module", "hello_world.demo_event", mode: "manual")
+    {:ok, _} = Activity.log("hello_world", "hello_world.greeting_updated", mode: "manual")
+    {:ok, old} = Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
+
+    {1, _} =
+      Repo.update_all(from(e in Entry, where: e.uuid == ^old.uuid),
+        set: [inserted_at: DateTime.add(DateTime.utc_now(), -2, :day)]
+      )
 
     assert PhoenixKitHelloWorld.console_demo_events_today() == before + 1
+  end
+
+  describe "console_status/0" do
+    # enable_system/0 writes a setting with no settings cache running here.
+    @describetag :capture_log
+
+    test "answers a warning while the module is off and ok once it is on" do
+      {:ok, _} = PhoenixKitHelloWorld.disable_system()
+      assert {:warning, "Switched off"} = PhoenixKitHelloWorld.console_status()
+
+      {:ok, _} = PhoenixKitHelloWorld.enable_system()
+      assert {:ok, "Switched on"} = PhoenixKitHelloWorld.console_status()
+    end
   end
 end
