@@ -203,7 +203,7 @@ priv/gettext/                                     # default.pot + en, et, ru cat
 
 Key modules:
 
-- **`PhoenixKitHelloWorld`** — the behaviour implementation. Required callbacks (`module_key/0`, `module_name/0`, `enabled?/0`, `enable_system/0`, `disable_system/0`) plus `version/0`, `permission_metadata/0`, `admin_tabs/0`, `css_sources/0`, `notification_types/0`, `resource_links/0` (with `resolve_comment_resources/1`, the rich resolver a `resource_links/0` entry can point at), `translatable_labels/0`, `moderate_permission/0`, and the two duck-typed catalogs below. Registers five tabs: the parent plus four subtabs. Its moduledoc tables every `PhoenixKit.Module` callback at the core floor.
+- **`PhoenixKitHelloWorld`** — the behaviour implementation. Required callbacks (`module_key/0`, `module_name/0`, `enabled?/0`, `enable_system/0`, `disable_system/0`) plus `version/0`, `permission_metadata/0`, `admin_tabs/0`, `css_sources/0`, `notification_types/0`, `resource_links/0` (with `resolve_comment_resources/1`, the rich resolver a `resource_links/0` entry can point at), `translatable_labels/0`, `moderate_permission/0`, and the four duck-typed catalogs below. Registers five tabs: the parent plus four subtabs. Its moduledoc tables every `PhoenixKit.Module` callback at the core floor.
 - **`PhoenixKitHelloWorld.Paths`** — `index/0`, `events/0`, `components/0`, `notifications/0`.
 - **`Web.HelloLive`** — landing page; Scope API demonstration, the activity-logging button (base permission) and the moderation button (sub-permission), the greeting form that logs an update with before/after activity metadata (base permission), and `<.inline>` for sentences with markup inside.
 - **`Web.EventsLive`** — activity feed using core's `<.load_more infinite>` and `InfiniteScroll` hook (no page-local JS), action filtering via core's `<.select>` over the module's own compile-time action list. Near-identical to `phoenix_kit_catalogue`'s events tab; this is the universal pattern.
@@ -266,7 +266,7 @@ The hub renders the tab LV with `live_render` and this session contract:
 | `wrapper_class` | Class for the tab's outermost element; the hub passes `""` |
 | `mode`, `pubsub_topic`, `frame_ref` | The hub's emit contract: `mode` is an atom — `:navigate`, `:emit` or `:popup`; a tab that never navigates or opens a dialog ignores all three |
 | `host_paths` | `%{"new_task" => path}` — the hub's own pages, so a tab can link to them without naming its routes |
-| `intent` | `"add"` when the tab was opened from the hub's "Add to project…" menu (the tab then opens its own add form), otherwise `nil`; read at mount only |
+| `intent` | `"add"` when the tab was opened from the hub's "Add to project…" menu (the tab then opens its own add form), otherwise `nil`; read at mount only. The menu entry exists only for a tab that declares `add: %{label:, icon:}`; this reference tab declares none and ignores `intent` |
 
 - **`can_write` comes from `permission_actions`.** The first action other than `:view` (here `:greet`) is the extension's write action; the hub resolves it for the viewer and passes the answer. A tab gates every mutating control *and* its handler on it, and treats anything but `true` as read-only.
 - The tab LV mounts **off-router**, so it must not define `handle_params/3`, has no `@phoenix_kit_current_scope`, and sets its own Gettext locale from the session.

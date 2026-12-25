@@ -43,7 +43,8 @@ Modules can be **full-featured** (admin pages, settings, routes) or **headless**
 - Activity logging, an activity feed, and notifications driven by the activity log
 - Deep-links for the module's resource types through `resource_links/0`
 - A live showcase of the core components module authors need
-- The two duck-typed integrations: a dashboard widget and a project extension
+- The four duck-typed integrations: a dashboard widget, a project extension,
+  console items and an automation node
 
 ## Quick start
 
@@ -503,11 +504,13 @@ That is every callback in core 2.38. Later core releases add
 floor. The authoritative list is
 `PhoenixKit.Module` in the core version you depend on.
 
-Two further integrations are not callbacks at all but duck-typed functions
-another package discovers at runtime: `phoenix_kit_widgets/0`
-(`phoenix_kit_dashboards`) and `phoenix_kit_project_extensions/0`
-(`phoenix_kit_projects`). `lib/phoenix_kit_hello_world.ex` implements both with
-every field commented.
+Four further integrations are not callbacks at all but duck-typed functions
+another package (or core) discovers at runtime: `phoenix_kit_widgets/0`
+(`phoenix_kit_dashboards`), `phoenix_kit_project_extensions/0`
+(`phoenix_kit_projects`), `console_items/0` (core's console agent, what a site
+shares with a PhoenixKit Console) and `automation_nodes/0`
+(`phoenix_kit_automation`). `lib/phoenix_kit_hello_world.ex` implements all
+four, commented.
 
 ## Common patterns
 
@@ -1858,11 +1861,13 @@ still present in your own build, so a direct reference you forgot to guard
 compiles fine for you and breaks in a host without it. Keep every call behind
 one doorway function, and compile once with the dep removed to prove it.
 
-Two integrations need no dependency in either direction, because the other
+Four integrations need no dependency in either direction, because the other
 package discovers a plain function on your module at runtime:
-`phoenix_kit_widgets/0` contributes widgets to `phoenix_kit_dashboards`, and
-`phoenix_kit_project_extensions/0` contributes a tab to `phoenix_kit_projects`.
-This template implements both as fully commented references
+`phoenix_kit_widgets/0` contributes widgets to `phoenix_kit_dashboards`,
+`phoenix_kit_project_extensions/0` contributes a tab to `phoenix_kit_projects`,
+`automation_nodes/0` contributes nodes to `phoenix_kit_automation` workflows,
+and `console_items/0` declares what core's console agent may share with a
+PhoenixKit Console. This template implements all four as commented references
 (`lib/phoenix_kit_hello_world.ex`, `web/hello_widget.ex`,
 `web/project_hello_tab_live.ex`). Likewise `resource_links/0` makes your
 resource types clickable in core's activity feed and in `phoenix_kit_comments`
