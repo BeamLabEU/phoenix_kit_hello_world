@@ -472,42 +472,14 @@ For versions that actually run, read `phoenix_kit_boards` (single table) or
 
 ## Available callbacks
 
-| Callback | Required | Default | Description |
-|---|---|---|---|
-| `module_key/0` | Yes | — | Unique string key |
-| `module_name/0` | Yes | — | Display name |
-| `enabled?/0` | Yes | — | Whether module is on |
-| `enable_system/0` | Yes | — | Turn on |
-| `disable_system/0` | Yes | — | Turn off |
-| `version/0` | No | `"0.0.0"` | Version string |
-| `get_config/0` | No | `%{enabled: enabled?()}` | Config/stats map for Modules page |
-| `permission_metadata/0` | No | `nil` | Permission UI metadata |
-| `admin_tabs/0` | No | `[]` | Admin sidebar tabs |
-| `settings_tabs/0` | No | `[]` | Settings page subtabs |
-| `user_dashboard_tabs/0` | No | `[]` | User dashboard tabs |
-| `children/0` | No | `[]` | Supervisor child specs |
-| `route_module/0` | No | `nil` | Custom route macros |
-| `migration_module/0` | No | `nil` | Versioned migration coordinator |
-| `css_sources/0` | No | `[]` | OTP app names for Tailwind CSS scanning |
-| `js_sources/0` | No | `[]` | Prebuilt JS hook bundles for the host LiveSocket |
-| `notification_types/0` | No | `[]` | Per-user notification toggles the module owns |
-| `notification_channels/0` | No | `[]` | Extra notification delivery channels |
-| `resource_links/0` | No | `%{}` | Deep-links for the module's `resource_type`s |
-| `required_modules/0` | No | `[]` | Module keys that must be enabled before this one |
-| `required_integrations/0` | No | `[]` | Integration provider keys the module needs |
-| `integration_providers/0` | No | `[]` | Provider definitions the module contributes |
-| `before_user_delete/1` | No | — | Hook run before a user row is deleted |
-| `sitemap_sources/0` | No | `[]` | Sitemap sources for public content |
-| `oban_queues/0` | No | `[]` | Oban queues the module's jobs run in |
-| `reserved_route_prefixes/0` | No | `[]` | Top-level path segments the module owns |
-| `migrate_legacy/0` | No | `:ok` | One-shot legacy data migrations, run at boot |
-| `email_settings_sections/0` | No | `[]` | Sections added to the core email settings page |
-| `media_reorganizer/0` | No | `nil` | Storage reorganizer source for the module's records |
-
-That is every callback in core 2.38. Later core releases add
-`email_templates/0` (2.44) and `job_kinds/0` (2.48), both below the 3.13.0
-floor. The authoritative list is
-`PhoenixKit.Module` in the core version you depend on.
+The full table of `PhoenixKit.Module` callbacks at this template's 3.13.0
+floor (required or not, whether this template implements it, what it does)
+is in the moduledoc of
+`PhoenixKitHelloWorld` (`lib/phoenix_kit_hello_world.ex`, also on HexDocs).
+It is kept there only, so it cannot drift from a second copy. The five
+required ones are `module_key/0`, `module_name/0`, `enabled?/0`,
+`enable_system/0` and `disable_system/0`; everything else has a default. The
+authoritative list is `PhoenixKit.Module` in the core version you depend on.
 
 Four further integrations are not callbacks at all but duck-typed functions
 another package (or core) discovers at runtime: `phoenix_kit_widgets/0`
