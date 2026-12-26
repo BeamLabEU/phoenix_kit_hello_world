@@ -83,7 +83,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloWidget do
      |> assign(:size, size)
      |> assign(:scope, assigns[:scope])
      |> assign(:context, context(assigns[:context]))
-     |> assign(:greeting, Map.get(settings, "greeting", "Hello"))
+     |> assign(:greeting, greeting(Map.get(settings, "greeting")))
      |> assign(:note, text(Map.get(settings, "note")))
      |> assign(:project, text(Map.get(settings, "project")))
      |> assign(:tone, tone_class(Map.get(settings, "tone", "")))
@@ -193,6 +193,14 @@ defmodule PhoenixKitHelloWorld.Web.HelloWidget do
   # A settings value is whatever was stored — read it as text or as nothing.
   defp text(value) when is_binary(value), do: value
   defp text(_value), do: ""
+
+  # A cleared Greeting setting arrives as "" — treat it, and anything that is
+  # not text, as no greeting, or the card reads ", world!".
+  defp greeting(value) when is_binary(value) do
+    if String.trim(value) == "", do: "Hello", else: value
+  end
+
+  defp greeting(_absent), do: "Hello"
 
   # The host passes a map of context kind => id; anything else is no context.
   defp context(%{} = context), do: context
