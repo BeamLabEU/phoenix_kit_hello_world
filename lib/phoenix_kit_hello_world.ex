@@ -656,7 +656,8 @@ defmodule PhoenixKitHelloWorld do
         key: "hello_world.demo_activity",
         kind: :status,
         title: "Hello World demo activity",
-        description: "Whether a demo event was logged from the Overview page in the last 24 hours",
+        description:
+          "Whether a demo event was logged from the Overview page in the last 24 hours",
         every: :check_in,
         sensitivity: :ops,
         priority: :low,

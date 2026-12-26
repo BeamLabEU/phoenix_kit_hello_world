@@ -28,7 +28,9 @@ defmodule PhoenixKitHelloWorld.ConsoleCountTest do
     # something that varies while the module is on: recent demo activity.
     test "warns without a demo event in the last 24 hours and is ok after one" do
       Repo.delete_all(
-        from(e in Entry, where: e.module == "hello_world" and e.action == "hello_world.demo_event")
+        from(e in Entry,
+          where: e.module == "hello_world" and e.action == "hello_world.demo_event"
+        )
       )
 
       {:ok, old} = Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
