@@ -2,7 +2,7 @@ defmodule PhoenixKitHelloWorld.CSPInlineTagsTest do
   @moduledoc """
   The pages of this module work under a host Content-Security-Policy that allows inline code
   by nonce only (`script-src 'self' 'nonce-…'`): an inline `<style>` / `<script>` carries the
-  page's nonce (`PhoenixKitHelloWorld.Web.CSP.nonce/1`), and there is no inline event handler
+  page's nonce (core's `PhoenixKitWeb.CSP.nonce/1`), and there is no inline event handler
   at all (no nonce can cover an attribute; a `phx-` binding or a hook in the module's bundle
   does that work).
 
@@ -34,7 +34,7 @@ defmodule PhoenixKitHelloWorld.CSPInlineTagsTest do
           do: "#{path}:#{number}"
 
     assert offenders == [],
-           "inline tags without a nonce (feature-detect `PhoenixKitWeb.CSP.nonce/1`, " <>
+           "inline tags without a nonce (`PhoenixKitWeb.CSP.nonce/1`, " <>
              "see AGENTS.md, \"Content-Security-Policy\"):\n" <> Enum.join(offenders, "\n")
   end
 
@@ -45,7 +45,7 @@ defmodule PhoenixKitHelloWorld.CSPInlineTagsTest do
       for path <- Path.wildcard("lib/**/*.ex"),
           lines = path |> File.read!() |> code_lines(),
           {line, number} <- lines,
-          line =~ "nonce={PhoenixKitHelloWorld.Web.CSP",
+          line =~ "nonce={PhoenixKitWeb.CSP",
           not in_heex?(lines, number),
           do: "#{path}:#{number}"
 
@@ -64,56 +64,43 @@ defmodule PhoenixKitHelloWorld.CSPInlineTagsTest do
     end
   end
 
-  # Only the helper names core's module: it is newer than the core floor, and a direct call
-  # anywhere else would not compile against the floor.
-  test "PhoenixKitWeb.CSP is called through the feature-detecting helper only" do
+  # Core's `PhoenixKitWeb.CSP` is at the core floor (it shipped in 3.10.0; the floor is 3.13.0),
+  # so it is called directly. Feature-detecting it would be a shim for a core the pin already
+  # excludes, and its fallback would never run.
+  test "PhoenixKitWeb.CSP is called directly, never feature-detected" do
     offenders =
       for path <- Path.wildcard("lib/**/*.{ex,heex}"),
-          path != "lib/phoenix_kit_hello_world/web/csp.ex",
           {line, number} <- path |> File.read!() |> code_lines(),
           not (line =~ ~r/^\s*#/),
-          line =~ ~r/PhoenixKitWeb\.CSP\.[a-z_]+\(/ or
-            line =~ ~r/on_mount\(?\s*PhoenixKitWeb\.CSP\b/,
+          line =~ ~r/(ensure_loaded\?|function_exported\?|apply)\(\s*(PhoenixKitWeb\.CSP|@core)\b/,
           do: "#{path}:#{number}"
 
     assert offenders == [], Enum.join(offenders, "\n")
+    refute File.exists?("lib/phoenix_kit_hello_world/web/csp.ex")
   end
 
   # A view on bare `Phoenix.LiveView` that another page embeds with `live_render/3` is its
   # own process and skips the live session's `on_mount`: it restores the nonces itself.
   test "the embedded project tab restores the nonces of its embed session" do
     source = File.read!("lib/phoenix_kit_hello_world/web/project_hello_tab_live.ex")
-    assert source =~ ~r/^\s*on_mount\(?\s*PhoenixKitHelloWorld\.Web\.CSP\b/m
+    assert source =~ ~r/^\s*on_mount\(?\s*PhoenixKitWeb\.CSP\b/m
   end
 
-  describe "PhoenixKitHelloWorld.Web.CSP" do
-    alias PhoenixKitHelloWorld.Web.CSP
+  describe "PhoenixKitWeb.CSP (core, at the floor)" do
+    alias PhoenixKitWeb.CSP
 
-    # The core floor has no `PhoenixKitWeb.CSP`: no nonce, no attribute, no crash. A core
-    # that has it answers the nonce of the current page, and none outside one.
-    test "nonce/1 answers nil when no page nonce is set, on either core" do
+    test "nonce/1 answers nil when no page nonce is set" do
       assert CSP.nonce(:style) == nil
       assert CSP.nonce(:script) == nil
     end
 
-    test "on_mount/4 continues with the socket untouched when the session has no nonces" do
-      socket = %Phoenix.LiveView.Socket{}
-      assert CSP.on_mount(:default, %{}, %{}, socket) == {:cont, socket}
-      assert CSP.nonce(:style) == nil
-    end
-
-    test "on_mount/4 restores the session's nonces when core has nonce support" do
+    test "on_mount/4 restores the nonces of an embed session" do
       socket = %Phoenix.LiveView.Socket{}
       session = %{"phoenix_kit_csp_nonces" => %{"script" => "s-nonce", "style" => "t-nonce"}}
 
-      assert CSP.on_mount(:default, %{}, session, socket) == {:cont, socket}
-
-      if Code.ensure_loaded?(PhoenixKitWeb.CSP) do
-        assert CSP.nonce(:style) == "t-nonce"
-        assert CSP.nonce(:script) == "s-nonce"
-      else
-        assert CSP.nonce(:style) == nil
-      end
+      assert {:cont, %Phoenix.LiveView.Socket{}} = CSP.on_mount(:default, %{}, session, socket)
+      assert CSP.nonce(:style) == "t-nonce"
+      assert CSP.nonce(:script) == "s-nonce"
     end
   end
 

@@ -426,7 +426,6 @@ lib/
     paths.ex                                 # Centralized path helpers (recommended)
     gettext.ex                               # The module's own Gettext backend
     web/
-      csp.ex                                   # Feature-detecting CSP nonce helper
       index_live.ex                          # Main admin page
       detail_live.ex                         # Detail/edit page
       settings_live.ex                       # Settings page (optional)
@@ -1660,31 +1659,19 @@ A host may send a policy that allows inline code by nonce only
 has to work under it. Core's guide is `guides/content-security-policy.md`.
 What a module does about it:
 
-**An inline `<style>` or `<script>` carries the page's nonce.** Core's
-`PhoenixKitWeb.CSP` is newer than the core floor of this template, so the
-template reads it through a small feature-detecting helper,
-`lib/phoenix_kit_hello_world/web/csp.ex`:
+**An inline `<style>` or `<script>` carries the page's nonce**, read from
+core's `PhoenixKitWeb.CSP` (in core since 3.10.0, below this template's 3.13.0
+floor, so it is called directly):
 
 ```heex
-<style nonce={MyPhoenixKitModule.Web.CSP.nonce(:style)}>
+<style nonce={PhoenixKitWeb.CSP.nonce(:style)}>
   .my-highlight { animation: my-highlight 3s ease-out; }
 </style>
 ```
 
-```elixir
-def nonce(kind) when kind in [:script, :style] do
-  if Code.ensure_loaded?(PhoenixKitWeb.CSP) and function_exported?(PhoenixKitWeb.CSP, :nonce, 1) do
-    apply(PhoenixKitWeb.CSP, :nonce, [kind])
-  end
-end
-```
-
-On a core without nonce support it answers `nil`, and `nonce={nil}` renders no
-attribute: the markup is what it was before. `apply/3` is deliberate: a direct
-call does not pass `--warnings-as-errors` or dialyzer on the older core. Do not
-raise the `phoenix_kit` floor to call core directly; keep the helper until the
-floor gets there on its own. `nonce={…}` works in HEEx only: inside a plain
-string it is literal text.
+With no policy nonce set it answers `nil`, and `nonce={nil}` renders no
+attribute. `nonce={…}` works in HEEx only: inside a plain string it is literal
+text.
 
 **No inline event handlers.** `onclick="…"`, `onerror="…"` and the rest cannot
 take a nonce, so a nonce policy blocks every one. In order of preference:
@@ -1718,7 +1705,7 @@ view inside a dashboard) is a process of its own and skips the live session's
 
 ```elixir
 use Phoenix.LiveView
-on_mount(MyPhoenixKitModule.Web.CSP)
+on_mount(PhoenixKitWeb.CSP)
 ```
 
 `ProjectHelloTabLive` does. Routed admin views (`live_view:` on a tab, or a
@@ -1727,7 +1714,7 @@ route module) get core's own `on_mount` and need nothing.
 **The lint test keeps it that way.** `test/csp_inline_tags_test.exs` fails on
 an inline `<script>` / `<style>` in `lib/` without the nonce, on an inline
 handler attribute in `lib/` or the bundle, and on an unstamped tag the bundle
-creates. Copy it with the helper, rename the module names and list your bundle
+creates, and on a feature-detected `PhoenixKitWeb.CSP`. Copy it, rename the module names and list your bundle
 in `@bundles`.
 
 Not covered: inline `style="…"` attributes (a later step in core as well), and
@@ -3063,7 +3050,7 @@ No config needed — auto-discovery handles the rest.
 10. **JS hooks** come from core, or ship as a prebuilt bundle declared by `js_sources/0` with namespaced hook names — never from an inline `<script>`
 11. **User-facing strings** go through your own Gettext backend in the macro form, and every shipped locale's `.po` is filled in the same change
 12. **The `phoenix_kit` pin** is the compound form (`>= x.y.z and < 4.0.0`), with the floor at the oldest core that has everything you call (3.13.0 at the lowest)
-13. **No inline event handlers, and a nonce on every inline `<style>` / `<script>`**, read through the feature-detecting `Web.CSP` helper — see [Content-Security-Policy](#content-security-policy)
+13. **No inline event handlers, and a nonce on every inline `<style>` / `<script>`**, read from core's `PhoenixKitWeb.CSP` — see [Content-Security-Policy](#content-security-policy)
 
 ## License
 
