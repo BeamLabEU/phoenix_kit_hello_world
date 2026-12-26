@@ -23,17 +23,17 @@ msgstr[1] ""
 msgid "%{count} unread"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:251
+#: lib/phoenix_kit_hello_world/web/events_live.ex:250
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:248
+#: lib/phoenix_kit_hello_world/web/events_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:245
+#: lib/phoenix_kit_hello_world/web/events_live.ex:244
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgstr ""
@@ -94,7 +94,7 @@ msgstr ""
 msgid "Accept a reorder only when the ids are exactly a permutation of the ones you rendered. The drag behaviour comes from a core hook."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:276
+#: lib/phoenix_kit_hello_world/web/events_live.ex:275
 #, elixir-autogen, elixir-format
 msgid "Action"
 msgstr ""
@@ -155,7 +155,7 @@ msgstr ""
 msgid "Alerts"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:279
+#: lib/phoenix_kit_hello_world/web/events_live.ex:278
 #, elixir-autogen, elixir-format
 msgid "All Actions"
 msgstr ""
@@ -260,7 +260,7 @@ msgid "Choose one"
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:2355
-#: lib/phoenix_kit_hello_world/web/events_live.ex:285
+#: lib/phoenix_kit_hello_world/web/events_live.ex:284
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr ""
@@ -548,7 +548,7 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:367
+#: lib/phoenix_kit_hello_world/web/events_live.ex:366
 #, elixir-autogen, elixir-format
 msgid "Head back to the Overview page and click \"Log demo event\"."
 msgstr ""
@@ -797,12 +797,12 @@ msgstr ""
 msgid "Nice — you did the thing."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:372
+#: lib/phoenix_kit_hello_world/web/events_live.ex:371
 #, elixir-autogen, elixir-format
 msgid "No events match this filter."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:366
+#: lib/phoenix_kit_hello_world/web/events_live.ex:365
 #, elixir-autogen, elixir-format
 msgid "No events recorded yet"
 msgstr ""
@@ -1273,7 +1273,7 @@ msgstr ""
 msgid "Summary cards showing a metric with an icon and label."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:336
+#: lib/phoenix_kit_hello_world/web/events_live.ex:335
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr ""
@@ -1461,7 +1461,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:349
+#: lib/phoenix_kit_hello_world/web/events_live.ex:348
 #, elixir-autogen, elixir-format
 msgid "View details"
 msgstr ""
@@ -1582,7 +1582,7 @@ msgstr ""
 msgid "daisyUI's collapse, and core's accordion — a native details element that keeps the state the user left it in."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:383
+#: lib/phoenix_kit_hello_world/web/events_live.ex:382
 #, elixir-autogen, elixir-format
 msgid "events"
 msgstr ""
@@ -1592,7 +1592,7 @@ msgstr ""
 msgid "featured — the first-run state of a whole page:"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:242
+#: lib/phoenix_kit_hello_world/web/events_live.ex:241
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr ""
@@ -1632,7 +1632,7 @@ msgstr ""
 msgid "world"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:289
+#: lib/phoenix_kit_hello_world/web/events_live.ex:288
 #, elixir-autogen, elixir-format
 msgid "%{count} event"
 msgid_plural "%{count} events"
@@ -2189,7 +2189,7 @@ msgstr ""
 msgid "You do not have permission to edit the greeting."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:359
+#: lib/phoenix_kit_hello_world/web/events_live.ex:358
 #, elixir-autogen, elixir-format
 msgid "Could not load events. Check the server logs and reload the page."
 msgstr ""
