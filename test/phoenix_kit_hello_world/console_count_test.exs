@@ -24,15 +24,28 @@ defmodule PhoenixKitHelloWorld.ConsoleCountTest do
   end
 
   describe "console_status/0" do
-    # enable_system/0 writes a setting with no settings cache running here.
-    @describetag :capture_log
+    # The console only ever sees an enabled module's items, so the status reports
+    # something that varies while the module is on: recent demo activity.
+    test "warns without a demo event in the last 24 hours and is ok after one" do
+      Repo.delete_all(
+        from(e in Entry, where: e.module == "hello_world" and e.action == "hello_world.demo_event")
+      )
 
-    test "answers a warning while the module is off and ok once it is on" do
-      {:ok, _} = PhoenixKitHelloWorld.disable_system()
-      assert {:warning, "Switched off"} = PhoenixKitHelloWorld.console_status()
+      {:ok, old} = Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
 
-      {:ok, _} = PhoenixKitHelloWorld.enable_system()
-      assert {:ok, "Switched on"} = PhoenixKitHelloWorld.console_status()
+      {1, _} =
+        Repo.update_all(from(e in Entry, where: e.uuid == ^old.uuid),
+          set: [inserted_at: DateTime.add(DateTime.utc_now(), -25, :hour)]
+        )
+
+      # Another module's demo-named entry does not count either.
+      {:ok, _} = Activity.log("other_module", "hello_world.demo_event", mode: "manual")
+
+      assert {:warning, "No demo activity in the last 24 hours"} =
+               PhoenixKitHelloWorld.console_status()
+
+      {:ok, _} = Activity.log("hello_world", "hello_world.demo_event", mode: "manual")
+      assert {:ok, "Demo activity in the last 24 hours"} = PhoenixKitHelloWorld.console_status()
     end
   end
 end

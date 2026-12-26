@@ -636,11 +636,12 @@ defmodule PhoenixKitHelloWorld do
   # admin switches an item on in Settings → Console.
   #
   # Only an enabled module's items are declared: when the module is switched
-  # off its items are withdrawn and the console deletes what it holds. So the
-  # `:status` item below shows "Switched on" or is not there at all; its
-  # "Switched off" answer is a safeguard no console sees. A status worth
+  # off its items are withdrawn and the console deletes what it holds. So a
+  # status that answers "on/off" would only ever say "on". A status worth
   # copying reports something that varies while the module is on (a missing
-  # credential, a queue that is behind).
+  # credential, a queue that is behind): the `:status` item below says whether
+  # the module saw any demo activity in the last 24 hours, from one cheap
+  # existence query, in plain status words (no stored text in the title).
   #
   # Keys start with the module key and a dot (others are dropped). The
   # console draws kinds, never module code, so no console needs this module
@@ -652,10 +653,10 @@ defmodule PhoenixKitHelloWorld do
   def console_items do
     [
       %{
-        key: "hello_world.enabled",
+        key: "hello_world.demo_activity",
         kind: :status,
-        title: "Hello World",
-        description: "Shown while the Hello World module is switched on",
+        title: "Hello World demo activity",
+        description: "Whether a demo event was logged from the Overview page in the last 24 hours",
         every: :check_in,
         sensitivity: :ops,
         priority: :low,
@@ -678,7 +679,21 @@ defmodule PhoenixKitHelloWorld do
 
   @doc false
   def console_status do
-    if enabled?(), do: {:ok, "Switched on"}, else: {:warning, "Switched off"}
+    import Ecto.Query
+
+    since = DateTime.add(DateTime.utc_now(), -24, :hour)
+
+    recent? =
+      from(a in PhoenixKit.Activity.Entry,
+        where:
+          a.module == "hello_world" and a.action == "hello_world.demo_event" and
+            a.inserted_at >= ^since
+      )
+      |> PhoenixKit.RepoHelper.repo().exists?()
+
+    if recent?,
+      do: {:ok, "Demo activity in the last 24 hours"},
+      else: {:warning, "No demo activity in the last 24 hours"}
   end
 
   @doc false
