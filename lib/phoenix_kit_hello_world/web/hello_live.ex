@@ -138,28 +138,10 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
   end
 
   def handle_event("demo_alert", %{"raise" => raise}, socket) when raise in ["true", "false"] do
-    if module_access?(socket) do
-      raised? = raise == "true"
-
-      case PhoenixKitHelloWorld.set_demo_alert(raised?, PhoenixKitWeb.Actor.opts(socket)) do
-        :ok ->
-          text =
-            if raised?,
-              do:
-                gettext(
-                  "Demo alert raised. A linked console opens the alert after two check-ins."
-                ),
-              else: gettext("Demo alert cleared.")
-
-          {:noreply, socket |> assign(:demo_alert, raised?) |> put_flash(:info, text)}
-
-        {:error, reason} ->
-          Logger.warning("[HelloWorld] Failed to set the demo alert: #{inspect(reason)}")
-          {:noreply, put_flash(socket, :error, gettext("Failed to save. Check the server logs."))}
-      end
-    else
-      {:noreply, put_flash(socket, :error, gettext("You do not have permission to do this."))}
-    end
+    if module_access?(socket),
+      do: set_demo_alert(socket, raise == "true"),
+      else:
+        {:noreply, put_flash(socket, :error, gettext("You do not have permission to do this."))}
   end
 
   def handle_event("demo_alert", _params, socket), do: {:noreply, socket}
@@ -253,6 +235,25 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
          put_flash(socket, :error, gettext("Failed to log event. Check the server logs."))}
     end
   end
+
+  # ── The demo console alert ──────────────────────────────────────
+
+  defp set_demo_alert(socket, raised?) do
+    case PhoenixKitHelloWorld.set_demo_alert(raised?, PhoenixKitWeb.Actor.opts(socket)) do
+      :ok ->
+        {:noreply,
+         socket |> assign(:demo_alert, raised?) |> put_flash(:info, demo_alert_text(raised?))}
+
+      {:error, reason} ->
+        Logger.warning("[HelloWorld] Failed to set the demo alert: #{inspect(reason)}")
+        {:noreply, put_flash(socket, :error, gettext("Failed to save. Check the server logs."))}
+    end
+  end
+
+  defp demo_alert_text(true),
+    do: gettext("Demo alert raised. A linked console opens the alert after two check-ins.")
+
+  defp demo_alert_text(false), do: gettext("Demo alert cleared.")
 
   # ── Logging an update with what changed ─────────────────────────
 

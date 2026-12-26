@@ -4,8 +4,8 @@ defmodule PhoenixKitHelloWorld.ConsoleDemoAlertTest do
   import Ecto.Query, only: [from: 2]
 
   alias PhoenixKit.Activity.Entry
-  alias PhoenixKitHelloWorld.Test.Repo
   alias PhoenixKit.ConsoleAgent.Items
+  alias PhoenixKitHelloWorld.Test.Repo
 
   setup do
     on_exit(fn -> PhoenixKitHelloWorld.set_demo_alert(false) end)
