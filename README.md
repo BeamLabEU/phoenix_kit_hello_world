@@ -2034,21 +2034,20 @@ defmodule MyModule.Migrations do
     read_version(repo(), opts.prefix)
   end
 
-  # Runtime context — this is the one `mix phoenix_kit.update` calls, from a
-  # Mix task with no migrator running, so it goes through PhoenixKit's
+  # Runtime context — this is the one `mix phoenix_kit.update` calls, from
+  # a Mix task with no migrator running, so it goes through PhoenixKit's
   # configured repo instead.
   #
-  # An invalid prefix is re-raised, matching core's own reader: 0 means "this
-  # module is not installed here", so reporting it for a bad prefix tells the
-  # operator something false and sends the updater off to install a schema over
-  # live data. Genuine unreachability still yields 0, which is safe only because
-  # up/1 re-reads the version in migration context before touching anything.
+  # No rescue: a version it cannot read RAISES, it is never guessed. 0 means
+  # "this module is not installed here" (only a confirmed absent table
+  # answers it), and a wrong 0 makes `mix phoenix_kit.update` write a
+  # V00→V01 migration whose `down` (version 0) drops the populated table on
+  # rollback. Core catches a raising (or exiting) coordinator and reports
+  # the module as unreadable in `mix phoenix_kit.status`, writing no
+  # migration for it, so raising is the safe answer.
   def migrated_version_runtime(opts \\ []) do
     opts = with_defaults(opts, @initial_version)
     read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-  rescue
-    e in ArgumentError -> reraise e, __STACKTRACE__
-    _ -> 0
   end
 
   # ── v1 ──────────────────────────────────────────────────────────────────
@@ -2163,8 +2162,8 @@ defmodule MyModule.Migrations do
   # A numeric comment is the marker. Anything else on a table that exists means
   # V1 — either no comment yet, or someone else's prose. `Integer.parse/1` and
   # not `String.to_integer/1`: the latter RAISES on prose, and that raise lands
-  # in migrated_version_runtime's rescue, which turns it into 0 — "not
-  # installed" for a populated table.
+  # in the version read, failing every `mix phoenix_kit.update` for a
+  # populated table.
   defp parse_version(comment) when is_binary(comment) do
     case Integer.parse(String.trim(comment)) do
       {version, ""} -> version
