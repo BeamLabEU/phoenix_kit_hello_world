@@ -61,7 +61,7 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
       import PhoenixKitWeb.Components.Core.Modal, only: [modal: 1, confirm_modal: 1]
 
   Every component and attribute on this page exists in the `phoenix_kit`
-  release this module's `mix.exs` floor names (2.63.0). Newer core releases may
+  release this module's `mix.exs` floor names. Newer core releases may
   add more — read the component's own `attr` declarations — and raising the
   floor is part of the change that starts using one.
 

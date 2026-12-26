@@ -381,6 +381,12 @@ def children do
 end
 ```
 
+`children/0` is read once, when `PhoenixKit.Supervisor` starts, so the
+`enabled?()` gate is a boot-time decision: enabling the module at runtime does
+not start the worker, and disabling it does not stop one, until the next
+restart. A worker that must follow the toggle live starts unconditionally and
+checks `enabled?()` on each tick instead.
+
 ### Guarding API calls with enabled?()
 
 For modules that should no-op when disabled:
@@ -549,6 +555,12 @@ def children do
   end
 end
 ```
+
+`children/0` is read once, when `PhoenixKit.Supervisor` starts, so the
+`enabled?()` gate is a boot-time decision: enabling the module at runtime does
+not start the worker, and disabling it does not stop one, until the next
+restart. A worker that must follow the toggle live starts unconditionally and
+checks `enabled?()` on each tick instead.
 
 ### Conditional children with optional dependencies
 
@@ -2251,6 +2263,8 @@ defp up_v2(prefix) do
 end
 
 defp down_v2(prefix) do
+  drop_if_exists(index(:phoenix_kit_my_module_items, [:name], prefix: prefix))
+
   alter table(:phoenix_kit_my_module_items, prefix: prefix) do
     remove_if_exists(:metadata, :map)
   end

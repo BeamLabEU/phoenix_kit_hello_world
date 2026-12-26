@@ -155,15 +155,21 @@ daisyUI 5 also requires the wrapper `<label class="select">` pattern around a ba
 
 ### Activity logging pattern
 
-The canonical shape for external modules (`HelloLive.log_demo_event/1`):
+The canonical shape for external modules (`HelloLive.log_event/3`):
 
 ```elixir
-defp log_demo_event(socket) do
+defp log_event(socket, action, source) do
   PhoenixKit.Activity.log(
     "hello_world",
-    "hello_world.demo_event",
+    action,
     PhoenixKitWeb.Actor.opts(socket) ++
-      [resource_type: "hello_world", metadata: %{"source" => "showcase_button"}]
+      [
+        resource_type: "hello_world",
+        metadata: %{
+          "source" => source,
+          "triggered_at" => DateTime.to_iso8601(DateTime.utc_now())
+        }
+      ]
   )
 end
 ```

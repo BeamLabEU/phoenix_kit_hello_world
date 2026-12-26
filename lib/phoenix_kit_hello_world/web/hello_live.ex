@@ -21,7 +21,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
   pattern. Every mutating operation in your module should log an activity so actions
   are auditable in the Events tab and the global /admin/activity page.
 
-  See `log_demo_event/1` for the pattern: core's `PhoenixKit.Activity.log/3`
+  See the private `log_event/3` for the pattern: core's `PhoenixKit.Activity.log/3`
   (module key, action, options — it never raises) with the acting user read
   by `PhoenixKitWeb.Actor`.
 
