@@ -61,7 +61,7 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
       import PhoenixKitWeb.Components.Core.Modal, only: [modal: 1, confirm_modal: 1]
 
   Every component and attribute on this page exists in the `phoenix_kit`
-  release this module's `mix.exs` floor names (2.63.0). Newer core releases may
+  release this module's `mix.exs` floor names. Newer core releases may
   add more — read the component's own `attr` declarations — and raising the
   floor is part of the change that starts using one.
 
@@ -199,12 +199,17 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
   # back at this page, so clicking one round-trips through `handle_params/3`.
   # The demo pager is display-only; the one URL parameter that matters is the
   # day `<.date_nav>` keeps in `?date=`, parsed by core and clamped to today.
+  # Today is re-read on every patch, not kept from mount: a page left open
+  # across midnight UTC would otherwise clamp the new day back to yesterday.
   @impl true
   def handle_params(params, _uri, socket) do
-    today = socket.assigns.today
+    today = Date.utc_today()
 
     {:noreply,
-     assign(socket, :date, DateNav.parse_param(params["date"], today: today, max: today))}
+     assign(socket,
+       today: today,
+       date: DateNav.parse_param(params["date"], today: today, max: today)
+     )}
   end
 
   # ── Modal ────────────────────────────────────────────────────────
@@ -375,7 +380,14 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
 
   def handle_event("save_profile", %{"profile" => %{"display_name" => name}}, socket)
       when is_binary(name) do
-    {:noreply, assign(socket, profile_form: profile_form(name), profile_saved: String.trim(name))}
+    # The submit button is disabled for a blank name, but a stale page or a
+    # crafted push can still send one: re-check here, keep the last save.
+    socket = assign(socket, :profile_form, profile_form(name))
+
+    case String.trim(name) do
+      "" -> {:noreply, socket}
+      trimmed -> {:noreply, assign(socket, :profile_saved, trimmed)}
+    end
   end
 
   def handle_event("reset_profile", _, socket) do
@@ -523,7 +535,8 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
   # The date picker only reaches the server inside a form, so it sends an
   # event; the page answers with a patch and the URL stays the one source.
   def handle_event("date_nav_pick", %{"date" => value}, socket) do
-    date = DateNav.parse_param(value, today: socket.assigns.today, max: socket.assigns.today)
+    today = Date.utc_today()
+    date = DateNav.parse_param(value, today: today, max: today)
     {:noreply, push_patch(socket, to: "#{Paths.components()}?date=#{date}")}
   end
 
@@ -2784,7 +2797,8 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
         <code>{~s|import PhoenixKitWeb.Components.Core.DateNav, only: [date_nav: 1]|}</code>
         <code>{~s|<.date_nav date={@date} today={@today} max={@today} path={&"\#{Paths.items()}?date=\#{&1}"} />|}</code>
         <code>{~s|def handle_params(params, _uri, socket) do|}</code>
-        <code>{~s|  {:noreply, assign(socket, :date, DateNav.parse_param(params["date"], today: socket.assigns.today, max: socket.assigns.today))}|}</code>
+        <code>{~s|  today = Date.utc_today()  # re-read on every patch, not kept from mount|}</code>
+        <code>{~s|  {:noreply, assign(socket, today: today, date: DateNav.parse_param(params["date"], today: today, max: today))}|}</code>
         <code>{~s|end|}</code>
         <code>{~s|def handle_event("date_nav_pick", %{"date" => value}, socket)  # the native picker: answer with a patch|}</code>
         <p class="text-xs text-base-content/50">

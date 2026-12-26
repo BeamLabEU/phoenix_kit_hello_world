@@ -7,7 +7,7 @@ Guidance for AI agents working on `phoenix_kit_hello_world`.
 The PhoenixKit plugin-module template and showcase: a working example of the `PhoenixKit.Module` behaviour that a parent Phoenix app auto-discovers, kept deliberately minimal so it can be copied as the starting point for a real module. It ships four admin pages that demonstrate the most common patterns — **Overview** (module info plus a "Log demo event" button showing the canonical activity-logging pattern, a "Log moderation event" button gated on a sub-permission, and a greeting form whose save logs an update with what changed), **Events** (infinite-scroll activity feed filtered to `module: "hello_world"`), **Notifications** (sending, customizing and managing notifications), and **Components** (live showcase of core components with copy-paste snippets) — plus a reference dashboard widget and a reference project extension.
 
 - **Depends on:** `phoenix_kit` `>= 3.13.0 and < 4.0.0` (Hex), `phoenix_live_view` `~> 1.1` and `gettext` `~> 1.0` (the module's own backend). No sibling `phoenix_kit_*` deps. `rustler` is pulled as an optional dep so MDEx's Rust NIF can build from source on OTP versions that ship no compatible precompiled NIF (the same escape hatch core carries).
-- **Consumed by:** no package depends on it — it is the copy-from reference. At runtime `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0` and `phoenix_kit_projects` discovers `phoenix_kit_project_extensions/0`, both duck-typed, and core consumes `resource_links/0` and `notification_types/0`.
+- **Consumed by:** no package depends on it — it is the copy-from reference. At runtime `phoenix_kit_dashboards` discovers `phoenix_kit_widgets/0`, `phoenix_kit_projects` discovers `phoenix_kit_project_extensions/0`, `phoenix_kit_automation` discovers `automation_nodes/0`, and core's console agent (3.13+) discovers `console_items/0`, all duck-typed; core also consumes `resource_links/0` and `notification_types/0`.
 - **Admin surface:** parent tab `/admin/hello-world` plus four subtabs — Overview (same path), Events (`/events`), Components (`/components`), Notifications (`/notifications`). All in the `:admin_modules` sidebar group at priorities 640–644.
 - **Module key** `"hello_world"`; settings prefix `hello_world_` (one key today: `hello_world_enabled`).
 
@@ -74,7 +74,7 @@ Repo-local aliases:
   - After adding or changing a string: `mix gettext.extract --merge`, fill the new `msgstr` in `et` and `ru` (`en` stays empty), and clear every `#, fuzzy` the merge produced. `test/phoenix_kit_hello_world_test.exs` asks the backend for every msgid in `default.pot` in both locales.
 - **The admin header breadcrumb is built from four assigns and nothing else.** `page_section` (+ `page_section_path`) is the module — its admin tab label, linking to its landing page; `page_crumbs` is every level between the module and this page; `page_title` is this page only; `page_subtitle` is one optional sentence. The landing page sets only the title (the module is the title there); every sub-page carries the module as its section. A title never carries its own trail (`"Hello World — Events"`) and never a module prefix — the bar draws the separators. Rules and per-page shapes: core's `dev_docs/guides/2026-09-25-admin-header-trail.md`.
 - **JS hooks ship as a prebuilt bundle declared by `js_sources/0`**, never registered from an inline `<script>`. Prefer a core hook first — core's hooks are in the host's `LiveSocket` at construction, so they work however the page is reached (`<.load_more infinite>`/`InfiniteScroll` is the one this module uses). When core has none, ship your own `priv/static/assets/<app>.js` and return `[%{app: :your_app, file: "static/assets/your_app.js", global: "YourAppHooks"}]` from `js_sources/0`; the `:phoenix_kit_js_sources` compiler folds the global into `window.PhoenixKitHooks`. The `:global` must be unique (the compiler fails on a collision) and hook names inside the bundle must be namespaced, because the final fold is last-write-wins on hook names and would silently override a core hook. An inline `<script>` in `render/1` is the broken pattern: morphdom does not execute inserted script tags, so the hook binds to nothing after `navigate/2` with no error.
-- **Content-Security-Policy: the module works under a nonce-only policy** (`script-src 'self' 'nonce-…'`; core's guide is `guides/content-security-policy.md`). An inline `<style>` / `<script>` carries the page's nonce through `PhoenixKitHelloWorld.Web.CSP.nonce/1` (`<style nonce={PhoenixKitHelloWorld.Web.CSP.nonce(:style)}>`); **no inline event handlers** (`onclick=`, `onerror=` …) in markup or in HTML a bundle builds, because no nonce covers an attribute: use a `phx-` binding, or a hook / delegated listener in the module's own bundle keyed on the module's own attribute (not core's `data-pk-*`, which older cores do not listen for); a `<style>` / `<script>` a bundle creates is stamped with `window.PhoenixKitInternals.adoptStyle(el)` (guarded) before insertion; a view embedded with `live_render/3` adds `on_mount PhoenixKitHelloWorld.Web.CSP` (`ProjectHelloTabLive`). `Web.CSP` is the one deliberate exception to "the core floor is what the code may use": core's `PhoenixKitWeb.CSP` is newer than the floor, so the helper feature-detects it (`Code.ensure_loaded?/1` + `function_exported?/3` + `apply/3`) and answers `nil` / does nothing on an older core. Never call `PhoenixKitWeb.CSP` directly and never raise the floor for it. The template renders no inline tag, so `nonce/1` has no caller here; it is in place for modules copied from it. `test/csp_inline_tags_test.exs` enforces all of it; inline `style="…"` attributes are not covered yet.
+- **Content-Security-Policy: the module works under a nonce-only policy** (`script-src 'self' 'nonce-…'`; core's guide is `guides/content-security-policy.md`). An inline `<style>` / `<script>` carries the page's nonce through core's `PhoenixKitWeb.CSP.nonce/1` (`<style nonce={PhoenixKitWeb.CSP.nonce(:style)}>`); **no inline event handlers** (`onclick=`, `onerror=` …) in markup or in HTML a bundle builds, because no nonce covers an attribute: use a `phx-` binding, or a hook / delegated listener in the module's own bundle keyed on the module's own attribute (not core's `data-pk-*`, which older cores do not listen for); a `<style>` / `<script>` a bundle creates is stamped with `window.PhoenixKitInternals.adoptStyle(el)` (guarded) before insertion; a view embedded with `live_render/3` adds `on_mount PhoenixKitWeb.CSP` (`ProjectHelloTabLive`). `PhoenixKitWeb.CSP` shipped in core 3.10.0, below the 3.13.0 floor, so it is called directly: never wrap it in a feature-detecting helper (`Code.ensure_loaded?/1` + `apply/3`). The template renders no inline tag, so nothing here calls `nonce/1` yet. `test/csp_inline_tags_test.exs` enforces all of it; inline `style="…"` attributes are not covered yet.
 - **`enabled?/0` must never raise.** It reads a DB-backed setting, so it `rescue`s any exception *and* catches `:exit` (pool checkout can exit around startup or after a test sandbox owner stops), returning `false` from every branch so callers need no startup-ordering special cases.
 - **Activity logging** uses the canonical pattern below — core's never-raising `PhoenixKit.Activity.log/3`, the actor from `PhoenixKitWeb.Actor`. Never put PII in `metadata`; it is a queryable audit trail, so pass uuids and short machine-readable keys.
 - **`css_sources/0` returns the OTP app atom list** (`[:phoenix_kit_hello_world]`) for any module whose templates carry Tailwind classes. Discovery is automatic at compile time: the `:phoenix_kit_css_sources` compiler scans discovered modules and writes `assets/css/_phoenix_kit_sources.css`, which the host's `app.css` imports.
@@ -155,15 +155,21 @@ daisyUI 5 also requires the wrapper `<label class="select">` pattern around a ba
 
 ### Activity logging pattern
 
-The canonical shape for external modules (`HelloLive.log_demo_event/1`):
+The canonical shape for external modules (`HelloLive.log_event/3`):
 
 ```elixir
-defp log_demo_event(socket) do
+defp log_event(socket, action, source) do
   PhoenixKit.Activity.log(
     "hello_world",
-    "hello_world.demo_event",
+    action,
     PhoenixKitWeb.Actor.opts(socket) ++
-      [resource_type: "hello_world", metadata: %{"source" => "showcase_button"}]
+      [
+        resource_type: "hello_world",
+        metadata: %{
+          "source" => source,
+          "triggered_at" => DateTime.to_iso8601(DateTime.utc_now())
+        }
+      ]
   )
 end
 ```
@@ -190,7 +196,6 @@ lib/phoenix_kit_hello_world/
 ├── demo_greeting.ex                              # Embedded schema (no table) behind the update demo
 ├── schemas/example_item.ex                       # All-comments schema template (compiles to nothing)
 └── web/
-    ├── csp.ex                                    # Feature-detecting door to core's CSP nonces (nonce/1, on_mount)
     ├── hello_live.ex                             # Overview: module info + activity-logging demo + update-with-changes demo
     ├── events_live.ex                            # Activity feed, infinite scroll
     ├── notifications_live.ex                     # Notification send / customize / manage tour
@@ -203,7 +208,7 @@ priv/gettext/                                     # default.pot + en, et, ru cat
 
 Key modules:
 
-- **`PhoenixKitHelloWorld`** — the behaviour implementation. Required callbacks (`module_key/0`, `module_name/0`, `enabled?/0`, `enable_system/0`, `disable_system/0`) plus `version/0`, `permission_metadata/0`, `admin_tabs/0`, `css_sources/0`, `notification_types/0`, `resource_links/0` (with `resolve_comment_resources/1`, the rich resolver a `resource_links/0` entry can point at), `translatable_labels/0`, `moderate_permission/0`, and the two duck-typed catalogs below. Registers five tabs: the parent plus four subtabs. Its moduledoc tables every `PhoenixKit.Module` callback at the core floor.
+- **`PhoenixKitHelloWorld`** — the behaviour implementation. Required callbacks (`module_key/0`, `module_name/0`, `enabled?/0`, `enable_system/0`, `disable_system/0`) plus `version/0`, `permission_metadata/0`, `admin_tabs/0`, `css_sources/0`, `notification_types/0`, `resource_links/0` (with `resolve_comment_resources/1`, the rich resolver a `resource_links/0` entry can point at), `translatable_labels/0`, `moderate_permission/0`, and the four duck-typed catalogs below. Registers five tabs: the parent plus four subtabs. Its moduledoc tables every `PhoenixKit.Module` callback at the core floor.
 - **`PhoenixKitHelloWorld.Paths`** — `index/0`, `events/0`, `components/0`, `notifications/0`.
 - **`Web.HelloLive`** — landing page; Scope API demonstration, the activity-logging button (base permission) and the moderation button (sub-permission), the greeting form that logs an update with before/after activity metadata (base permission), and `<.inline>` for sentences with markup inside.
 - **`Web.EventsLive`** — activity feed using core's `<.load_more infinite>` and `InfiniteScroll` hook (no page-local JS), action filtering via core's `<.select>` over the module's own compile-time action list. Near-identical to `phoenix_kit_catalogue`'s events tab; this is the universal pattern.
@@ -240,6 +245,15 @@ Rules the component follows:
 - **The `context:` field borrows `"projects.project"`**, a kind `phoenix_kit_projects` owns, because this module owns no records. A module that owns the kind also supplies the field's `options:` and `phoenix_kit_dashboard_viewer_context/2`.
 - `hello_widget_test.exs` is pure `render_component` with no DB, which is also why this widget skips the in-component `enabled?/0` guard that data-querying widgets need.
 
+### Reference console items and automation node
+
+`console_items/0` (what a linked site shares with a PhoenixKit Console: a `:status`, an hourly `:stat`, and the demo alert `hello_world.demo_alert`, a `:status` with `notify: :warning` that the Overview page's "Raise demo alert" / "Clear" buttons flip through the `hello_world_demo_alert` setting) and `automation_nodes/0` (one `:action` node, `hello_world.greet`) are the copy-from references for the two newest duck-typed catalogs. Contracts: core's `PhoenixKit.ConsoleAgent.Items` moduledoc and Automation's `PhoenixKitAutomation.Node` moduledoc. Neither package is a dependency, and both functions are called only by a core or package that knows them, so the floor stays where it is.
+
+- **Console keys start with `"hello_world."`**: core drops any other. Titles are plain strings (the console shows them as sent). A collector must answer quickly (3 s) and may raise: the item is sent as an error, the check-in goes on. Nothing is sent until a site admin switches an item on.
+- **`notify:` asks the console for alerts** (two bad readings open one, two good ones close it; only `every: :check_in` and not personal data). Cores up to 3.13.0 ignore the key, so the test that reads it is tagged `:needs_unreleased_core` (excluded by default; `PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core`). A host application declares its own items the same way through `config :phoenix_kit, console_items:` (core guide `console-custom-items.md`).
+- **The node's `run/3` returns `{:ok, result}`**, which Automation puts in the item under the node's output key; `{:error, {:fatal, _}}` stops retries.
+- `test/phoenix_kit_hello_world/console_and_automation_test.exs` checks the shapes both readers rely on; `console_count_test.exs` runs the counting collector against the database; `console_demo_alert_test.exs` the demo alert and its buttons.
+
 ### Reference project extension
 
 `phoenix_kit_project_extensions/0` plus `Web.ProjectHelloTabLive` are the copy-from reference for plugging a module into individual projects in the `phoenix_kit_projects` hub. Same duck-typed one-way shape as the widget catalog. The catalog entry names every field the hub's normalizer reads: `key`, `name` / `description` / `icon`, `category`, `module_key` gating, `permission`, `tabs` (each `%{key, label, icon, lv}`; a tab key is a URL segment and may not reuse one of the project page's own), `config_schema` (writes are whitelisted to these keys), `feature_flags` (with `requires`), `permission_actions`, `notification_types`, `on_enable` / `on_disable` (`{module, function}` arity-2, best-effort — failures log and never abort), `api` (an `Extensions.ApiProvider` module, `nil` here), and `default_enabled` (kept `false` so a demo tab never appears unbidden). `data_retention` is not a field a provider sets: the hub fixes it to `:keep`. A test asserts the key set.
@@ -258,6 +272,7 @@ The hub renders the tab LV with `live_render` and this session contract:
 | `wrapper_class` | Class for the tab's outermost element; the hub passes `""` |
 | `mode`, `pubsub_topic`, `frame_ref` | The hub's emit contract: `mode` is an atom — `:navigate`, `:emit` or `:popup`; a tab that never navigates or opens a dialog ignores all three |
 | `host_paths` | `%{"new_task" => path}` — the hub's own pages, so a tab can link to them without naming its routes |
+| `intent` | `"add"` when the tab was opened from the hub's "Add to project…" menu (the tab then opens its own add form), otherwise `nil`; read at mount only. The menu entry exists only for a tab that declares `add: %{label:, icon:}`; this reference tab declares none and ignores `intent` |
 
 - **`can_write` comes from `permission_actions`.** The first action other than `:view` (here `:greet`) is the extension's write action; the hub resolves it for the viewer and passes the answer. A tab gates every mutating control *and* its handler on it, and treats anything but `true` as read-only.
 - The tab LV mounts **off-router**, so it must not define `handle_params/3`, has no `@phoenix_kit_current_scope`, and sets its own Gettext locale from the session.
@@ -312,7 +327,7 @@ Never write a conditional "module absent → drop" migration: it is nondetermini
 - **Version steps are immutable once shipped.** A host already at V1 never re-runs V1, so editing `up_v1/1` only forks fresh installs from upgraded ones. Add `up_v2/1` plus its `apply_step/3` clauses and bump `@current_version`.
 - **The version lives in a `COMMENT ON TABLE`**, not in "does the table exist" — the latter cannot distinguish "not installed" from "installed at V1", so it reports the target version for every host and core skips the delta while printing a success line.
 - **Read the marker with `Integer.parse/1`, never `String.to_integer/1`.** The slot may already hold prose (core gives `phoenix_kit_consent_logs` a description) and `String.to_integer/1` raises on it. A non-numeric comment on an existing table means V1.
-- **A reader that cannot determine the version must not answer 0.** Zero means "not installed here" and sends the updater off to install a schema over live data. Re-raise `ArgumentError` (invalid prefix) the way core's reader does.
+- **A reader that cannot determine the version must not answer 0.** Zero means "not installed here": `mix phoenix_kit.update` then writes a V00→V01 file whose `down` (version 0) drops the populated table on rollback. So `migrated_version_runtime/1` has no rescue: a failed read raises, and core (3.13.0's `describe/2`) reports a raising or exiting coordinator as unreadable and writes no migration for it. Only a confirmed absent table answers 0.
 - **`down(version: N)` returns to N.** Only `version: 0` drops the table. Fix this in the same change as the version marker: while the marker is inferred no host is ever handed an upgrade migration, so an always-dropping `down/1` is unreachable — repairing the marker alone arms it.
 - **Check that core's chain does not already create your table** (`grep -rn "<table>" deps/phoenix_kit/lib/phoenix_kit/migrations/postgres/`). Core's migrations run first, so if it does, your `up/1` is dead code and the two DDLs drift. Your first real version then has to *reconcile* both shapes, adopting one index-naming scheme rather than creating a parallel set.
 - **Ship both readers** — `migrated_version/1` (migration context) and `migrated_version_runtime/1` (Mix-task context, the one core calls).

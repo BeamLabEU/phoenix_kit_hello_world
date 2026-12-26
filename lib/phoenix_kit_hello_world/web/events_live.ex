@@ -70,7 +70,11 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
        loaded: 0,
        page: 1,
        has_more: false,
-       loading: false,
+       # Nothing is read until the socket connects, so the dead render is
+       # "loading", not "no events": the empty states stay hidden until a
+       # read has answered.
+       loading: true,
+       load_error: false,
        filter_action: nil,
        action_types: @action_types
      )
@@ -92,13 +96,12 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
     {:noreply, socket}
   end
 
+  # The payload is client input: only the form's own shape is read, and
+  # anything else is ignored rather than crashed on.
   @impl true
-  def handle_event("filter", params, socket) do
-    filter = Map.get(params, "filter", %{})
-
-    query_params =
-      %{}
-      |> maybe_put("action", filter["action"])
+  def handle_event("filter", %{"filter" => %{"action" => action}}, socket)
+      when is_binary(action) do
+    query_params = maybe_put(%{}, "action", action)
 
     path =
       case URI.encode_query(query_params) do
@@ -108,6 +111,8 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
 
     {:noreply, push_patch(socket, to: path)}
   end
+
+  def handle_event("filter", _params, socket), do: {:noreply, socket}
 
   @impl true
   def handle_event("clear_filters", _params, socket) do
@@ -168,7 +173,8 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
       loaded: socket.assigns.loaded + length(result.entries),
       page: socket.assigns.page + 1,
       has_more: result.page < result.total_pages,
-      loading: false
+      loading: false,
+      load_error: false
     )
   rescue
     # A read that fails (database unavailable, schema behind) must not take
@@ -180,14 +186,19 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
           "(action: #{inspect(socket.assigns.filter_action)}) failed: #{Exception.message(e)}"
       )
 
-      assign(socket, loading: false)
+      # On the first page the stream was just reset, so the counts of the
+      # previous read (another filter) must go with it.
+      socket = assign(socket, loading: false, load_error: true)
+
+      if socket.assigns.page == 1,
+        do: assign(socket, total: 0, loaded: 0, has_more: false),
+        else: socket
   end
 
   defp blank_to_nil(nil), do: nil
   defp blank_to_nil(""), do: nil
   defp blank_to_nil(val), do: val
 
-  defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, _key, ""), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
@@ -342,15 +353,20 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
         </div>
       </div>
 
+      <div :if={@load_error} id="events-load-error" role="alert" class="alert alert-error">
+        <.icon name="hero-exclamation-triangle" class="w-5 h-5" />
+        <span>{gettext("Could not load events. Check the server logs and reload the page.")}</span>
+      </div>
+
       <%!-- Empty states: nothing logged yet vs. nothing matching the filter --%>
       <.empty_state
-        :if={@total == 0 and not @loading and is_nil(@filter_action)}
+        :if={@total == 0 and not @loading and not @load_error and is_nil(@filter_action)}
         icon="hero-bell-slash"
         title={gettext("No events recorded yet")}
         description={gettext("Head back to the Overview page and click \"Log demo event\".")}
       />
       <.empty_state
-        :if={@total == 0 and not @loading and not is_nil(@filter_action)}
+        :if={@total == 0 and not @loading and not @load_error and not is_nil(@filter_action)}
         icon="hero-funnel"
         title={gettext("No events match this filter.")}
       />

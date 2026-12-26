@@ -129,19 +129,16 @@
 #   # configured repo instead. (`PhoenixKit.Config.get_repo/0` does NOT
 #   # exist — older copies of this snippet had it wrong.)
 #   #
-#   # An invalid prefix is re-raised, matching Core's own reader: 0 means
-#   # "this module is not installed here", so reporting it for a bad prefix
-#   # tells the operator something false and sends Core off to install a
-#   # schema over live data. Genuine unreachability still yields 0, which is
-#   # safe only because `up/1` re-reads the version in migration context
-#   # before touching anything — a wrong 0 costs a redundant migration file,
-#   # never wrong DDL.
+#   # No rescue: a version it cannot read RAISES, it is never guessed. 0 means
+#   # "this module is not installed here" (only a confirmed absent table
+#   # answers it), and a wrong 0 makes `mix phoenix_kit.update` write a
+#   # V00→V01 migration whose `down` (version 0) drops the populated table on
+#   # rollback. Core catches a raising (or exiting) coordinator and reports
+#   # the module as unreadable in `mix phoenix_kit.status`, writing no
+#   # migration for it, so raising is the safe answer.
 #   def migrated_version_runtime(opts \\ []) do
 #     opts = with_defaults(opts, @initial_version)
 #     read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-#   rescue
-#     e in ArgumentError -> reraise e, __STACKTRACE__
-#     _ -> 0
 #   end
 #
 #   # ── v1 ──────────────────────────────────────────────────────────────
@@ -264,8 +261,8 @@
 #   # creates phoenix_kit_consent_logs with a human description in that slot.
 #   #
 #   # `Integer.parse/1`, not `String.to_integer/1`: the latter RAISES on
-#   # prose, and that raise lands in migrated_version_runtime's rescue, which
-#   # converts it to 0 — "not installed" for a populated table.
+#   # prose, and that raise would make the module unreadable for good on a
+#   # populated table.
 #   defp parse_version(comment) when is_binary(comment) do
 #     case Integer.parse(String.trim(comment)) do
 #       {version, ""} -> version

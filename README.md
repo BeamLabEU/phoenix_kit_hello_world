@@ -43,7 +43,8 @@ Modules can be **full-featured** (admin pages, settings, routes) or **headless**
 - Activity logging, an activity feed, and notifications driven by the activity log
 - Deep-links for the module's resource types through `resource_links/0`
 - A live showcase of the core components module authors need
-- The two duck-typed integrations: a dashboard widget and a project extension
+- The four duck-typed integrations: a dashboard widget, a project extension,
+  console items and an automation node
 
 ## Quick start
 
@@ -380,6 +381,12 @@ def children do
 end
 ```
 
+`children/0` is read once, when `PhoenixKit.Supervisor` starts, so the
+`enabled?()` gate is a boot-time decision: enabling the module at runtime does
+not start the worker, and disabling it does not stop one, until the next
+restart. A worker that must follow the toggle live starts unconditionally and
+checks `enabled?()` on each tick instead.
+
 ### Guarding API calls with enabled?()
 
 For modules that should no-op when disabled:
@@ -419,7 +426,6 @@ lib/
     paths.ex                                 # Centralized path helpers (recommended)
     gettext.ex                               # The module's own Gettext backend
     web/
-      csp.ex                                   # Feature-detecting CSP nonce helper
       index_live.ex                          # Main admin page
       detail_live.ex                         # Detail/edit page
       settings_live.ex                       # Settings page (optional)
@@ -466,48 +472,22 @@ For versions that actually run, read `phoenix_kit_boards` (single table) or
 
 ## Available callbacks
 
-| Callback | Required | Default | Description |
-|---|---|---|---|
-| `module_key/0` | Yes | — | Unique string key |
-| `module_name/0` | Yes | — | Display name |
-| `enabled?/0` | Yes | — | Whether module is on |
-| `enable_system/0` | Yes | — | Turn on |
-| `disable_system/0` | Yes | — | Turn off |
-| `version/0` | No | `"0.0.0"` | Version string |
-| `get_config/0` | No | `%{enabled: enabled?()}` | Config/stats map for Modules page |
-| `permission_metadata/0` | No | `nil` | Permission UI metadata |
-| `admin_tabs/0` | No | `[]` | Admin sidebar tabs |
-| `settings_tabs/0` | No | `[]` | Settings page subtabs |
-| `user_dashboard_tabs/0` | No | `[]` | User dashboard tabs |
-| `children/0` | No | `[]` | Supervisor child specs |
-| `route_module/0` | No | `nil` | Custom route macros |
-| `migration_module/0` | No | `nil` | Versioned migration coordinator |
-| `css_sources/0` | No | `[]` | OTP app names for Tailwind CSS scanning |
-| `js_sources/0` | No | `[]` | Prebuilt JS hook bundles for the host LiveSocket |
-| `notification_types/0` | No | `[]` | Per-user notification toggles the module owns |
-| `notification_channels/0` | No | `[]` | Extra notification delivery channels |
-| `resource_links/0` | No | `%{}` | Deep-links for the module's `resource_type`s |
-| `required_modules/0` | No | `[]` | Module keys that must be enabled before this one |
-| `required_integrations/0` | No | `[]` | Integration provider keys the module needs |
-| `integration_providers/0` | No | `[]` | Provider definitions the module contributes |
-| `before_user_delete/1` | No | — | Hook run before a user row is deleted |
-| `sitemap_sources/0` | No | `[]` | Sitemap sources for public content |
-| `oban_queues/0` | No | `[]` | Oban queues the module's jobs run in |
-| `reserved_route_prefixes/0` | No | `[]` | Top-level path segments the module owns |
-| `migrate_legacy/0` | No | `:ok` | One-shot legacy data migrations, run at boot |
-| `email_settings_sections/0` | No | `[]` | Sections added to the core email settings page |
-| `media_reorganizer/0` | No | `nil` | Storage reorganizer source for the module's records |
+The full table of `PhoenixKit.Module` callbacks at this template's 3.13.0
+floor (required or not, whether this template implements it, what it does)
+is in the moduledoc of
+`PhoenixKitHelloWorld` (`lib/phoenix_kit_hello_world.ex`, also on HexDocs).
+It is kept there only, so it cannot drift from a second copy. The five
+required ones are `module_key/0`, `module_name/0`, `enabled?/0`,
+`enable_system/0` and `disable_system/0`; everything else has a default. The
+authoritative list is `PhoenixKit.Module` in the core version you depend on.
 
-That is every callback in core 2.38. Later core releases add
-`email_templates/0` (2.44) and `job_kinds/0` (2.48), both below the 3.13.0
-floor. The authoritative list is
-`PhoenixKit.Module` in the core version you depend on.
-
-Two further integrations are not callbacks at all but duck-typed functions
-another package discovers at runtime: `phoenix_kit_widgets/0`
-(`phoenix_kit_dashboards`) and `phoenix_kit_project_extensions/0`
-(`phoenix_kit_projects`). `lib/phoenix_kit_hello_world.ex` implements both with
-every field commented.
+Four further integrations are not callbacks at all but duck-typed functions
+another package (or core) discovers at runtime: `phoenix_kit_widgets/0`
+(`phoenix_kit_dashboards`), `phoenix_kit_project_extensions/0`
+(`phoenix_kit_projects`), `console_items/0` (core's console agent, what a site
+shares with a PhoenixKit Console) and `automation_nodes/0`
+(`phoenix_kit_automation`). `lib/phoenix_kit_hello_world.ex` implements all
+four, commented.
 
 ## Common patterns
 
@@ -546,6 +526,12 @@ def children do
   end
 end
 ```
+
+`children/0` is read once, when `PhoenixKit.Supervisor` starts, so the
+`enabled?()` gate is a boot-time decision: enabling the module at runtime does
+not start the worker, and disabling it does not stop one, until the next
+restart. A worker that must follow the toggle live starts unconditionally and
+checks `enabled?()` on each tick instead.
 
 ### Conditional children with optional dependencies
 
@@ -1645,31 +1631,19 @@ A host may send a policy that allows inline code by nonce only
 has to work under it. Core's guide is `guides/content-security-policy.md`.
 What a module does about it:
 
-**An inline `<style>` or `<script>` carries the page's nonce.** Core's
-`PhoenixKitWeb.CSP` is newer than the core floor of this template, so the
-template reads it through a small feature-detecting helper,
-`lib/phoenix_kit_hello_world/web/csp.ex`:
+**An inline `<style>` or `<script>` carries the page's nonce**, read from
+core's `PhoenixKitWeb.CSP` (in core since 3.10.0, below this template's 3.13.0
+floor, so it is called directly):
 
 ```heex
-<style nonce={MyPhoenixKitModule.Web.CSP.nonce(:style)}>
+<style nonce={PhoenixKitWeb.CSP.nonce(:style)}>
   .my-highlight { animation: my-highlight 3s ease-out; }
 </style>
 ```
 
-```elixir
-def nonce(kind) when kind in [:script, :style] do
-  if Code.ensure_loaded?(PhoenixKitWeb.CSP) and function_exported?(PhoenixKitWeb.CSP, :nonce, 1) do
-    apply(PhoenixKitWeb.CSP, :nonce, [kind])
-  end
-end
-```
-
-On a core without nonce support it answers `nil`, and `nonce={nil}` renders no
-attribute: the markup is what it was before. `apply/3` is deliberate: a direct
-call does not pass `--warnings-as-errors` or dialyzer on the older core. Do not
-raise the `phoenix_kit` floor to call core directly; keep the helper until the
-floor gets there on its own. `nonce={…}` works in HEEx only: inside a plain
-string it is literal text.
+With no policy nonce set it answers `nil`, and `nonce={nil}` renders no
+attribute. `nonce={…}` works in HEEx only: inside a plain string it is literal
+text.
 
 **No inline event handlers.** `onclick="…"`, `onerror="…"` and the rest cannot
 take a nonce, so a nonce policy blocks every one. In order of preference:
@@ -1703,7 +1677,7 @@ view inside a dashboard) is a process of its own and skips the live session's
 
 ```elixir
 use Phoenix.LiveView
-on_mount(MyPhoenixKitModule.Web.CSP)
+on_mount(PhoenixKitWeb.CSP)
 ```
 
 `ProjectHelloTabLive` does. Routed admin views (`live_view:` on a tab, or a
@@ -1712,7 +1686,7 @@ route module) get core's own `on_mount` and need nothing.
 **The lint test keeps it that way.** `test/csp_inline_tags_test.exs` fails on
 an inline `<script>` / `<style>` in `lib/` without the nonce, on an inline
 handler attribute in `lib/` or the bundle, and on an unstamped tag the bundle
-creates. Copy it with the helper, rename the module names and list your bundle
+creates, and on a feature-detected `PhoenixKitWeb.CSP`. Copy it, rename the module names and list your bundle
 in `@bundles`.
 
 Not covered: inline `style="…"` attributes (a later step in core as well), and
@@ -1858,11 +1832,15 @@ still present in your own build, so a direct reference you forgot to guard
 compiles fine for you and breaks in a host without it. Keep every call behind
 one doorway function, and compile once with the dep removed to prove it.
 
-Two integrations need no dependency in either direction, because the other
+Four integrations need no dependency in either direction, because the other
 package discovers a plain function on your module at runtime:
-`phoenix_kit_widgets/0` contributes widgets to `phoenix_kit_dashboards`, and
-`phoenix_kit_project_extensions/0` contributes a tab to `phoenix_kit_projects`.
-This template implements both as fully commented references
+`phoenix_kit_widgets/0` contributes widgets to `phoenix_kit_dashboards`,
+`phoenix_kit_project_extensions/0` contributes a tab to `phoenix_kit_projects`,
+`automation_nodes/0` contributes nodes to `phoenix_kit_automation` workflows,
+and `console_items/0` declares what core's console agent may share with a
+PhoenixKit Console (with `notify: :warning` on the demo alert item, which the
+console turns into an alert for its owners and operators: "Raise demo alert" on
+the Overview page tries it). This template implements all four as commented references
 (`lib/phoenix_kit_hello_world.ex`, `web/hello_widget.ex`,
 `web/project_hello_tab_live.ex`). Likewise `resource_links/0` makes your
 resource types clickable in core's activity feed and in `phoenix_kit_comments`
@@ -2058,21 +2036,20 @@ defmodule MyModule.Migrations do
     read_version(repo(), opts.prefix)
   end
 
-  # Runtime context — this is the one `mix phoenix_kit.update` calls, from a
-  # Mix task with no migrator running, so it goes through PhoenixKit's
+  # Runtime context — this is the one `mix phoenix_kit.update` calls, from
+  # a Mix task with no migrator running, so it goes through PhoenixKit's
   # configured repo instead.
   #
-  # An invalid prefix is re-raised, matching core's own reader: 0 means "this
-  # module is not installed here", so reporting it for a bad prefix tells the
-  # operator something false and sends the updater off to install a schema over
-  # live data. Genuine unreachability still yields 0, which is safe only because
-  # up/1 re-reads the version in migration context before touching anything.
+  # No rescue: a version it cannot read RAISES, it is never guessed. 0 means
+  # "this module is not installed here" (only a confirmed absent table
+  # answers it), and a wrong 0 makes `mix phoenix_kit.update` write a
+  # V00→V01 migration whose `down` (version 0) drops the populated table on
+  # rollback. Core catches a raising (or exiting) coordinator and reports
+  # the module as unreadable in `mix phoenix_kit.status`, writing no
+  # migration for it, so raising is the safe answer.
   def migrated_version_runtime(opts \\ []) do
     opts = with_defaults(opts, @initial_version)
     read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-  rescue
-    e in ArgumentError -> reraise e, __STACKTRACE__
-    _ -> 0
   end
 
   # ── v1 ──────────────────────────────────────────────────────────────────
@@ -2187,8 +2164,8 @@ defmodule MyModule.Migrations do
   # A numeric comment is the marker. Anything else on a table that exists means
   # V1 — either no comment yet, or someone else's prose. `Integer.parse/1` and
   # not `String.to_integer/1`: the latter RAISES on prose, and that raise lands
-  # in migrated_version_runtime's rescue, which turns it into 0 — "not
-  # installed" for a populated table.
+  # in the version read, failing every `mix phoenix_kit.update` for a
+  # populated table.
   defp parse_version(comment) when is_binary(comment) do
     case Integer.parse(String.trim(comment)) do
       {version, ""} -> version
@@ -2246,6 +2223,8 @@ defp up_v2(prefix) do
 end
 
 defp down_v2(prefix) do
+  drop_if_exists(index(:phoenix_kit_my_module_items, [:name], prefix: prefix))
+
   alter table(:phoenix_kit_my_module_items, prefix: prefix) do
     remove_if_exists(:metadata, :map)
   end
@@ -3044,7 +3023,7 @@ No config needed — auto-discovery handles the rest.
 10. **JS hooks** come from core, or ship as a prebuilt bundle declared by `js_sources/0` with namespaced hook names — never from an inline `<script>`
 11. **User-facing strings** go through your own Gettext backend in the macro form, and every shipped locale's `.po` is filled in the same change
 12. **The `phoenix_kit` pin** is the compound form (`>= x.y.z and < 4.0.0`), with the floor at the oldest core that has everything you call (3.13.0 at the lowest)
-13. **No inline event handlers, and a nonce on every inline `<style>` / `<script>`**, read through the feature-detecting `Web.CSP` helper — see [Content-Security-Policy](#content-security-policy)
+13. **No inline event handlers, and a nonce on every inline `<style>` / `<script>`**, read from core's `PhoenixKitWeb.CSP` — see [Content-Security-Policy](#content-security-policy)
 
 ## License
 

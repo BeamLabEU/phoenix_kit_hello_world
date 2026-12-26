@@ -155,6 +155,19 @@ defmodule PhoenixKitHelloWorld.Web.ProjectHelloTabLiveTest do
       assert html =~ "Greeted 2 times"
     end
 
+    test "a blank or non-text greeting labels the button Hello", %{conn: conn} do
+      for greeting <- ["", "   ", nil, 42] do
+        {:ok, view, _html} =
+          mount_tab(conn, %{"can_write" => true, "config" => %{"greeting" => greeting}})
+
+        assert view |> element(~s|button[phx-click="greet"]|) |> render() =~ "Hello",
+               "empty label for #{inspect(greeting)}"
+      end
+
+      {:ok, view, _html} = mount_tab(conn, %{"can_write" => true})
+      assert view |> element(~s|button[phx-click="greet"]|) |> render() =~ "Ahoy"
+    end
+
     test "false: no write control, and a crafted event is ignored", %{conn: conn} do
       {:ok, view, html} = mount_tab(conn, %{"can_write" => false})
 
