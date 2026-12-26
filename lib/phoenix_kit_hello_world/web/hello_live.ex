@@ -105,6 +105,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
        module_access: module_access?(socket),
        can_moderate: false,
        module_enabled: false,
+       demo_alert: false,
        last_logged_at: nil,
        demo_event_snippet: @demo_event_snippet,
        update_snippet: @update_snippet,
@@ -122,6 +123,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
     {:noreply,
      assign(socket,
        module_enabled: PhoenixKitHelloWorld.enabled?(),
+       demo_alert: PhoenixKitHelloWorld.demo_alert_raised?(),
        can_moderate: can_moderate?(socket)
      )}
   end
@@ -134,6 +136,33 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
       {:noreply, put_flash(socket, :error, gettext("You do not have permission to log events."))}
     end
   end
+
+  def handle_event("demo_alert", %{"raise" => raise}, socket) when raise in ["true", "false"] do
+    if module_access?(socket) do
+      raised? = raise == "true"
+
+      case PhoenixKitHelloWorld.set_demo_alert(raised?, PhoenixKitWeb.Actor.opts(socket)) do
+        :ok ->
+          text =
+            if raised?,
+              do:
+                gettext(
+                  "Demo alert raised. A linked console opens the alert after two check-ins."
+                ),
+              else: gettext("Demo alert cleared.")
+
+          {:noreply, socket |> assign(:demo_alert, raised?) |> put_flash(:info, text)}
+
+        {:error, reason} ->
+          Logger.warning("[HelloWorld] Failed to set the demo alert: #{inspect(reason)}")
+          {:noreply, put_flash(socket, :error, gettext("Failed to save. Check the server logs."))}
+      end
+    else
+      {:noreply, put_flash(socket, :error, gettext("You do not have permission to do this."))}
+    end
+  end
+
+  def handle_event("demo_alert", _params, socket), do: {:noreply, socket}
 
   # Re-checked against the live scope, not the `can_moderate` assign: the
   # assign decides what is rendered, the check here decides what is allowed.
@@ -461,6 +490,46 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
             </summary>
             <pre class="text-xs bg-base-200 p-3 rounded mt-2 overflow-x-auto"><code>{@demo_event_snippet}</code></pre>
           </details>
+        </div>
+      </div>
+
+      <%!-- Console alerts demo --%>
+      <div :if={@module_access} class="card bg-base-100 shadow-xl" id="hello-demo-alert">
+        <div class="card-body">
+          <h3 class="card-title text-lg">
+            <.icon name="hero-bell-alert" class="w-5 h-5" />
+            {gettext("Console alert demo")}
+          </h3>
+          <p class="text-base-content/70 text-sm">
+            {gettext(
+              "With this site linked to a PhoenixKit Console and the \"Hello World demo alert\" item shared (Settings → Console), raising the demo alert makes the console tell its owners and operators after two check-ins. Clear it, and two check-ins later they hear it is back to normal."
+            )}
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-3">
+            <span class={["badge", if(@demo_alert, do: "badge-warning", else: "badge-success")]}>
+              {if(@demo_alert, do: gettext("Raised"), else: gettext("Clear"))}
+            </span>
+            <button
+              :if={!@demo_alert}
+              type="button"
+              phx-click="demo_alert"
+              phx-value-raise="true"
+              class="btn btn-warning btn-sm"
+              id="hello-demo-alert-raise"
+            >
+              {gettext("Raise demo alert")}
+            </button>
+            <button
+              :if={@demo_alert}
+              type="button"
+              phx-click="demo_alert"
+              phx-value-raise="false"
+              class="btn btn-outline btn-sm"
+              id="hello-demo-alert-clear"
+            >
+              {gettext("Clear")}
+            </button>
+          </div>
         </div>
       </div>
 

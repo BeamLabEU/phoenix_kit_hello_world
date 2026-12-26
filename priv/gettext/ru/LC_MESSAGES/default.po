@@ -69,7 +69,7 @@ msgstr "Модульный фреймворк для приложений на E
 msgid "A reorderable list. Dropping an item sends an event with the new order."
 msgstr "Список с перетаскиванием. Когда элемент отпущен, отправляется событие с новым порядком."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:453
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "A second button, \"Log moderation event\", appears for roles granted the \"Moderate\" sub-permission while the module is enabled."
 msgstr "Вторая кнопка «Записать событие модерации» появляется у ролей с дополнительным правом «Модерация», пока модуль включён."
@@ -121,12 +121,12 @@ msgstr "Активная вкладка:"
 msgid "Activity"
 msgstr "Активность"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:399
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:428
 #, elixir-autogen, elixir-format
 msgid "Activity Logging Demo"
 msgstr "Пример журнала действий"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:388
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:417
 #, elixir-autogen, elixir-format
 msgid "Activity logging"
 msgstr "Журнал действий"
@@ -136,12 +136,12 @@ msgstr "Журнал действий"
 msgid "Admin"
 msgstr "Администратор"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:380
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:409
 #, elixir-autogen, elixir-format
 msgid "Admin layout"
 msgstr "Макет админ-панели"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:562
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:631
 #, elixir-autogen, elixir-format
 msgid "Admin?"
 msgstr "Администратор?"
@@ -196,7 +196,7 @@ msgstr "Архивация…"
 msgid "Are you sure you want to increment the counter?"
 msgstr "Увеличить счётчик?"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:368
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "Auto-discovery"
 msgstr "Автообнаружение"
@@ -211,7 +211,7 @@ msgstr "Значки"
 msgid "Bio"
 msgstr "О себе"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:643
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:712
 #, elixir-autogen, elixir-format
 msgid "Browse %{link} to see what's available"
 msgstr "Откройте раздел %{link}, чтобы увидеть, что доступно"
@@ -236,7 +236,7 @@ msgstr "Кнопки"
 msgid "Buttons — one visible button per language:"
 msgstr "Кнопки — по одной видимой кнопке на язык:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:569
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:638
 #, elixir-autogen, elixir-format
 msgid "Can moderate?"
 msgstr "Может модерировать?"
@@ -263,11 +263,13 @@ msgstr "Выберите"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:2355
 #: lib/phoenix_kit_hello_world/web/events_live.ex:284
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:510
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:530
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr "Сбросить"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:403
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Click a button below to log an activity event, then visit the %{link} to see it appear in the feed."
 msgstr "Нажмите кнопку ниже, чтобы записать событие, затем откройте %{link} — оно появится в ленте."
@@ -284,7 +286,7 @@ msgstr "Сворачиваемые разделы"
 
 #: lib/phoenix_kit_hello_world.ex:393
 #: lib/phoenix_kit_hello_world/web/components_live.ex:154
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:644
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:713
 #, elixir-autogen, elixir-format
 msgid "Components"
 msgstr "Компоненты"
@@ -294,7 +296,7 @@ msgstr "Компоненты"
 msgid "Components not shown here"
 msgstr "Компоненты, не показанные здесь"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:594
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "Components showcase"
 msgstr "Витрина компонентов"
@@ -355,7 +357,7 @@ msgstr "Создайте первый элемент, чтобы начать."
 msgid "Create your first item to see it appear here."
 msgstr "Создайте первый элемент, и он появится здесь."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:541
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:610
 #, elixir-autogen, elixir-format
 msgid "Current User"
 msgstr "Текущий пользователь"
@@ -416,13 +418,13 @@ msgstr "Перетаскиваемый список"
 msgid "Dropdown — compact, for headers and navbars:"
 msgstr "Выпадающий список — компактный, для шапок и панелей навигации:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:613
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:682
 #, elixir-autogen, elixir-format
 msgid "Edit %{file} — this file"
 msgstr "Отредактируйте %{file} — это данный файл"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1603
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:549
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:618
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "Эл. почта"
@@ -437,7 +439,7 @@ msgstr "Пустое состояние — empty_state из ядра"
 msgid "Empty states"
 msgstr "Пустые состояния"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:524
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr "Включён"
@@ -448,7 +450,7 @@ msgstr "Включён"
 msgid "Error"
 msgstr "Ошибка"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:218
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Event logged — check the Events tab!"
 msgstr "Событие записано — загляните на вкладку «События»!"
@@ -459,7 +461,7 @@ msgstr "Событие записано — загляните на вкладк
 msgid "Events"
 msgstr "События"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:589
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:658
 #, elixir-autogen, elixir-format
 msgid "Events feed"
 msgstr "Лента событий"
@@ -469,18 +471,18 @@ msgstr "Лента событий"
 msgid "Events logged by the Hello World module. Click the \"Log demo event\" button on the Overview page to add entries."
 msgstr "События, записанные модулем Hello World. Чтобы добавить записи, нажмите кнопку «Записать демо-событие» на странице обзора."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:408
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:437
 #, elixir-autogen, elixir-format
 msgid "Events tab"
 msgstr "вкладку «События»"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:584
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:653
 #, elixir-autogen, elixir-format
 msgid "Explore the showcase"
 msgstr "Что ещё посмотреть"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:224
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:277
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:253
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "Failed to log event. Check the server logs."
 msgstr "Не удалось записать событие. Проверьте журналы сервера."
@@ -576,7 +578,7 @@ msgstr "Привет"
 msgid "Hello World"
 msgstr "Hello World"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:358
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:387
 #, elixir-autogen, elixir-format
 msgid "Hello World Plugin"
 msgstr "Плагин Hello World"
@@ -661,7 +663,7 @@ msgstr "В строку — простые текстовые ссылки, дл
 msgid "Items you create will show up in this list."
 msgstr "Созданные вами элементы появятся в этом списке."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:520
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:589
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Ключ"
@@ -676,7 +678,7 @@ msgstr "Переключатель языка"
 msgid "Last 5 minutes"
 msgstr "За последние 5 минут"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:445
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:474
 #, elixir-autogen, elixir-format
 msgid "Last logged at %{time}"
 msgstr "Последняя запись в %{time}"
@@ -706,23 +708,23 @@ msgstr "Состояния загрузки"
 msgid "Locale pickers in three variants. Languages is part of core: each variant lists the languages enabled under Settings → Languages."
 msgstr "Выбор языка в трёх вариантах. Языки — часть ядра: каждый вариант показывает языки, включённые в разделе «Настройки → Языки»."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:632
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:701
 #, elixir-autogen, elixir-format
 msgid "Log all mutations via %{function} — see the demo button above"
 msgstr "Записывайте все изменения через %{function} — см. демо-кнопку выше"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:422
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "Log demo event"
 msgstr "Записать демо-событие"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:434
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:463
 #, elixir-autogen, elixir-format
 msgid "Log moderation event"
 msgstr "Записать событие модерации"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:418
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:430
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:447
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Logging…"
 msgstr "Запись…"
@@ -752,17 +754,17 @@ msgstr "Модерация"
 msgid "Modification time:"
 msgstr "Время изменения:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:518
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:587
 #, elixir-autogen, elixir-format
 msgid "Module"
 msgstr "Модуль"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:515
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:584
 #, elixir-autogen, elixir-format
 msgid "Module Info"
 msgstr "О модуле"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:565
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Module access?"
 msgstr "Доступ к модулю?"
@@ -790,7 +792,7 @@ msgstr "Имя"
 msgid "Nav tabs"
 msgstr "Вкладки навигации"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:604
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:673
 #, elixir-autogen, elixir-format
 msgid "Next Steps"
 msgstr "Что дальше"
@@ -956,7 +958,7 @@ msgstr "Пагинация — pagination из ядра"
 msgid "Pending issues"
 msgstr "Нерешённые вопросы"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:376
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:405
 #, elixir-autogen, elixir-format
 msgid "Permissions"
 msgstr "Права доступа"
@@ -1079,12 +1081,12 @@ msgstr "Выручка"
 msgid "Role"
 msgstr "Роль"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:551
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "Roles"
 msgstr "Роли"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:372
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "Routing"
 msgstr "Маршрутизация"
@@ -1111,7 +1113,7 @@ msgid "Saved note: %{note}"
 msgstr "Сохранённая заметка: %{note}"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1847
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:492
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:561
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr "Сохранение…"
@@ -1138,7 +1140,7 @@ msgstr "Поиск…"
 msgid "Secondary"
 msgstr "Вторичная"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:651
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:720
 #, elixir-autogen, elixir-format
 msgid "See %{file} for the full guide"
 msgstr "Полное руководство — в файле %{file}"
@@ -1215,8 +1217,8 @@ msgstr "Кратко:"
 msgid "Show snippet"
 msgstr "Показать пример кода"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:460
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:503
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:489
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:572
 #, elixir-autogen, elixir-format
 msgid "Show the code pattern"
 msgstr "Показать пример кода"
@@ -1226,7 +1228,7 @@ msgstr "Показать пример кода"
 msgid "Shown next to everything you post."
 msgstr "Показывается рядом со всем, что вы публикуете."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:384
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:413
 #, elixir-autogen, elixir-format
 msgid "Sidebar tab"
 msgstr "Вкладка боковой панели"
@@ -1379,12 +1381,12 @@ msgstr "Они принимают «сырой» путь, начинающий�
 msgid "This button asks the server; the panel stays open through the re-render."
 msgstr "Эта кнопка обращается к серверу; панель остаётся открытой после перерисовки."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:361
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:390
 #, elixir-autogen, elixir-format
 msgid "This is an external PhoenixKit plugin module. Everything below confirms it's working."
 msgstr "Это внешний модуль-плагин PhoenixKit. Всё, что ниже, подтверждает, что он работает."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:606
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:675
 #, elixir-autogen, elixir-format
 msgid "This page is your starting point. Replace it with your own content."
 msgstr "Эта страница — ваша отправная точка. Замените её своим содержимым."
@@ -1434,7 +1436,7 @@ msgstr "Введите текст"
 msgid "Type something, then press Esc or click outside: the dialog stays open, because closing would discard what you typed. Use Discard or Save."
 msgstr "Введите что-нибудь, затем нажмите Esc или щёлкните снаружи: окно останется открытым, потому что закрытие стёрло бы введённое. Используйте «Не сохранять» или «Сохранить»."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:622
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "Update callbacks in %{file} — module key, name, tabs"
 msgstr "Обновите колбэки в %{file} — ключ модуля, название, вкладки"
@@ -1455,7 +1457,7 @@ msgstr "Помощники для пользователя. Им нужен по
 msgid "Users"
 msgstr "Пользователи"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:522
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:591
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr "Версия"
@@ -1511,17 +1513,17 @@ msgstr "Да, увеличить"
 msgid "You can make changes here"
 msgstr "Здесь вы можете вносить изменения"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:134
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:136
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to log events."
 msgstr "У вас нет права записывать события."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:148
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "You need the \"Moderate\" permission to log moderation events."
 msgstr "Чтобы записывать события модерации, нужно право «Модерация»."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:440
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "You need the 'hello_world' permission to log events."
 msgstr "Чтобы записывать события, нужно право 'hello_world'."
@@ -1626,7 +1628,7 @@ msgstr "time_ago, который сам обновляется в браузер
 msgid "unread"
 msgstr "не прочитано"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:544
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:613
 #, elixir-autogen, elixir-format
 msgid "via %{assign}"
 msgstr "через %{assign}"
@@ -2146,52 +2148,52 @@ msgstr "Неизвестный статус отображается нейтр�
 msgid "Typed badges — each takes the data of its own domain:"
 msgstr "Типизированные бейджи — каждый принимает данные своей предметной области:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:289
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "Casual"
 msgstr "Неформальный"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:475
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:544
 #, elixir-autogen, elixir-format
 msgid "Edit the greeting and save: the activity entry records each field that changed, from its old value to its new one."
 msgstr "Измените приветствие и сохраните: запись активности сохраняет каждое изменённое поле — старое и новое значение."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:290
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "Formal"
 msgstr "Официальный"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:487
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:556
 #, elixir-autogen, elixir-format
 msgid "Greeting"
 msgstr "Приветствие"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:269
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Greeting saved — the Events tab shows what changed."
 msgstr "Приветствие сохранено — на вкладке «События» видно, что изменилось."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:472
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:541
 #, elixir-autogen, elixir-format
 msgid "Logging an update"
 msgstr "Запись изменения"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:238
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Nothing changed, so nothing was logged."
 msgstr "Ничего не изменилось, поэтому ничего не записано."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:496
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:565
 #, elixir-autogen, elixir-format
 msgid "Save greeting"
 msgstr "Сохранить приветствие"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:488
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:557
 #, elixir-autogen, elixir-format
 msgid "Tone"
 msgstr "Тон"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:187
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to edit the greeting."
 msgstr "У вас нет прав на изменение приветствия."
@@ -2215,3 +2217,43 @@ msgstr "Записано, но уведомление не создано: ув�
 #, elixir-autogen, elixir-format
 msgid "Mark ALL of your notifications as seen, from every module, not only the ones this demo sent?"
 msgstr "Отметить ВСЕ ваши уведомления прочитанными, из всех модулей, а не только отправленные этой демонстрацией?"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:501
+#, elixir-autogen, elixir-format
+msgid "Console alert demo"
+msgstr "Демо оповещения консоли"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:152
+#, elixir-autogen, elixir-format
+msgid "Demo alert cleared."
+msgstr "Демо-оповещение снято."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:149
+#, elixir-autogen, elixir-format
+msgid "Demo alert raised. A linked console opens the alert after two check-ins."
+msgstr "Демо-оповещение поднято. Связанная консоль откроет оповещение через два выхода на связь."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:158
+#, elixir-autogen, elixir-format
+msgid "Failed to save. Check the server logs."
+msgstr "Не удалось сохранить. Проверьте журналы сервера."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:520
+#, elixir-autogen, elixir-format
+msgid "Raise demo alert"
+msgstr "Поднять демо-оповещение"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:510
+#, elixir-autogen, elixir-format
+msgid "Raised"
+msgstr "Поднято"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:504
+#, elixir-autogen, elixir-format
+msgid "With this site linked to a PhoenixKit Console and the \"Hello World demo alert\" item shared (Settings → Console), raising the demo alert makes the console tell its owners and operators after two check-ins. Clear it, and two check-ins later they hear it is back to normal."
+msgstr "Когда этот сайт связан с PhoenixKit Console и элемент «Hello World demo alert» открыт (Настройки → Консоль), поднятое демо-оповещение через два выхода на связь заставит консоль сообщить её владельцам и операторам. Снимите его, и через два выхода на связь они узнают, что всё снова в норме."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:161
+#, elixir-autogen, elixir-format
+msgid "You do not have permission to do this."
+msgstr "У вас нет прав на это."

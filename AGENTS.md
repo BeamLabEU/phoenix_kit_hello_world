@@ -247,11 +247,12 @@ Rules the component follows:
 
 ### Reference console items and automation node
 
-`console_items/0` (what a linked site shares with a PhoenixKit Console: a `:status` and an hourly `:stat`) and `automation_nodes/0` (one `:action` node, `hello_world.greet`) are the copy-from references for the two newest duck-typed catalogs. Contracts: core's `PhoenixKit.ConsoleAgent.Items` moduledoc and Automation's `PhoenixKitAutomation.Node` moduledoc. Neither package is a dependency, and both functions are called only by a core or package that knows them, so the floor stays where it is.
+`console_items/0` (what a linked site shares with a PhoenixKit Console: a `:status`, an hourly `:stat`, and the demo alert `hello_world.demo_alert`, a `:status` with `notify: :warning` that the Overview page's "Raise demo alert" / "Clear" buttons flip through the `hello_world_demo_alert` setting) and `automation_nodes/0` (one `:action` node, `hello_world.greet`) are the copy-from references for the two newest duck-typed catalogs. Contracts: core's `PhoenixKit.ConsoleAgent.Items` moduledoc and Automation's `PhoenixKitAutomation.Node` moduledoc. Neither package is a dependency, and both functions are called only by a core or package that knows them, so the floor stays where it is.
 
 - **Console keys start with `"hello_world."`**: core drops any other. Titles are plain strings (the console shows them as sent). A collector must answer quickly (3 s) and may raise: the item is sent as an error, the check-in goes on. Nothing is sent until a site admin switches an item on.
+- **`notify:` asks the console for alerts** (two bad readings open one, two good ones close it; only `every: :check_in` and not personal data). Cores up to 3.13.0 ignore the key, so the test that reads it is tagged `:needs_unreleased_core` (excluded by default; `PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core`). A host application declares its own items the same way through `config :phoenix_kit, console_items:` (core guide `console-custom-items.md`).
 - **The node's `run/3` returns `{:ok, result}`**, which Automation puts in the item under the node's output key; `{:error, {:fatal, _}}` stops retries.
-- `test/phoenix_kit_hello_world/console_and_automation_test.exs` checks the shapes both readers rely on; `console_count_test.exs` runs the counting collector against the database.
+- `test/phoenix_kit_hello_world/console_and_automation_test.exs` checks the shapes both readers rely on; `console_count_test.exs` runs the counting collector against the database; `console_demo_alert_test.exs` the demo alert and its buttons.
 
 ### Reference project extension
 

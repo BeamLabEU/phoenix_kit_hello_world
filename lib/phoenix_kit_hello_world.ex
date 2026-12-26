@@ -649,6 +649,17 @@ defmodule PhoenixKitHelloWorld do
   # A collector runs on every due check-in with a 3 s limit (`timeout:` up to
   # 15 s); one that raises sends that item as an error, never failing the
   # check-in.
+  #
+  # Alerts: `notify: :warning` (or `:error`, or `true` = `:error`) on a
+  # check-in item asks the console to tell its owners and operators when the
+  # item needs attention at that level: two bad readings in a row open an
+  # alert, two good ones close it, and a collector that fails counts as no
+  # reading. Only `every: :check_in` items that aren't personal data may
+  # notify (core drops it elsewhere with a warning), and a console shows the
+  # first ten of a site. The demo item below lets you try it: "Raise demo
+  # alert" on the Overview page makes it a warning until "Clear". `notify` is
+  # read by cores after 3.13.0 and by consoles that answer `alerts` in their
+  # capabilities; an older core ignores the key.
   @doc false
   def console_items do
     [
@@ -674,8 +685,48 @@ defmodule PhoenixKitHelloWorld do
         measure: :gauge,
         priority: :low,
         collect: {__MODULE__, :console_demo_events_today}
+      },
+      %{
+        key: "hello_world.demo_alert",
+        kind: :status,
+        title: "Hello World demo alert",
+        description: "Raised and cleared from the Overview page, to try console alerts",
+        every: :check_in,
+        sensitivity: :ops,
+        priority: :low,
+        notify: :warning,
+        collect: {__MODULE__, :console_demo_alert}
       }
     ]
+  end
+
+  @demo_alert_key "hello_world_demo_alert"
+
+  @doc false
+  def console_demo_alert do
+    if demo_alert_raised?(),
+      do: {:warning, "Demo alert raised from the Overview page"},
+      else: {:ok, "No demo alert"}
+  end
+
+  @doc "Whether the demo alert is raised (Overview page → Raise demo alert)."
+  def demo_alert_raised?, do: Settings.get_boolean_setting(@demo_alert_key, false)
+
+  @doc """
+  Raises or clears the demo alert, and logs it. The console sees the change on the
+  site's next check-in, and opens (or closes) its alert after the second one. `opts`
+  are the actor options (`PhoenixKitWeb.Actor.opts/1`).
+  """
+  def set_demo_alert(raised?, opts \\ []) when is_boolean(raised?) do
+    with {:ok, _} <-
+           Settings.update_boolean_setting_with_module(@demo_alert_key, raised?, module_key()) do
+      action =
+        if raised?, do: "hello_world.demo_alert_raised", else: "hello_world.demo_alert_cleared"
+
+      PhoenixKit.Activity.log(module_key(), action, opts ++ [resource_type: "hello_world"])
+
+      :ok
+    end
   end
 
   @doc false

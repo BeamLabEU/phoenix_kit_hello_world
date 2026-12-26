@@ -68,7 +68,7 @@ msgstr "Modulaarne raamistik Elixiri/Phoenixi rakendustele — autentimine, hald
 msgid "A reorderable list. Dropping an item sends an event with the new order."
 msgstr "Ümberjärjestatav loend. Elemendi lahtilaskmisel saadetakse sündmus uue järjekorraga."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:453
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:482
 #, elixir-autogen, elixir-format
 msgid "A second button, \"Log moderation event\", appears for roles granted the \"Moderate\" sub-permission while the module is enabled."
 msgstr "Teine nupp „Logi modereerimissündmus“ ilmub rollidele, millele on antud alamõigus „Modereerimine“, kui moodul on sisse lülitatud."
@@ -120,12 +120,12 @@ msgstr "Aktiivne vahekaart:"
 msgid "Activity"
 msgstr "Tegevused"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:399
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:428
 #, elixir-autogen, elixir-format
 msgid "Activity Logging Demo"
 msgstr "Tegevuste logimise näide"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:388
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:417
 #, elixir-autogen, elixir-format
 msgid "Activity logging"
 msgstr "Tegevuste logimine"
@@ -135,12 +135,12 @@ msgstr "Tegevuste logimine"
 msgid "Admin"
 msgstr "Administraator"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:380
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:409
 #, elixir-autogen, elixir-format
 msgid "Admin layout"
 msgstr "Haldusliidese paigutus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:562
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:631
 #, elixir-autogen, elixir-format
 msgid "Admin?"
 msgstr "Administraator?"
@@ -194,7 +194,7 @@ msgstr "Arhiveerin…"
 msgid "Are you sure you want to increment the counter?"
 msgstr "Kas soovid kindlasti loendurit suurendada?"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:368
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:397
 #, elixir-autogen, elixir-format
 msgid "Auto-discovery"
 msgstr "Automaatne tuvastus"
@@ -209,7 +209,7 @@ msgstr "Märgid"
 msgid "Bio"
 msgstr "Tutvustus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:643
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:712
 #, elixir-autogen, elixir-format
 msgid "Browse %{link} to see what's available"
 msgstr "Sirvi lehte %{link}, et näha, mis on saadaval"
@@ -234,7 +234,7 @@ msgstr "Nupud"
 msgid "Buttons — one visible button per language:"
 msgstr "Nupud — iga keele kohta üks nähtav nupp:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:569
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:638
 #, elixir-autogen, elixir-format
 msgid "Can moderate?"
 msgstr "Saab modereerida?"
@@ -261,11 +261,13 @@ msgstr "Vali üks"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:2355
 #: lib/phoenix_kit_hello_world/web/events_live.ex:284
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:510
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:530
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr "Tühjenda"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:403
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:432
 #, elixir-autogen, elixir-format
 msgid "Click a button below to log an activity event, then visit the %{link} to see it appear in the feed."
 msgstr "Tegevussündmuse logimiseks klõpsa allpool nuppu, seejärel ava %{link}, et näha seda voos."
@@ -282,7 +284,7 @@ msgstr "Kokkupandavad jaotised"
 
 #: lib/phoenix_kit_hello_world.ex:393
 #: lib/phoenix_kit_hello_world/web/components_live.ex:154
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:644
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:713
 #, elixir-autogen, elixir-format
 msgid "Components"
 msgstr "Komponendid"
@@ -292,7 +294,7 @@ msgstr "Komponendid"
 msgid "Components not shown here"
 msgstr "Komponendid, mida siin ei näidata"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:594
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:663
 #, elixir-autogen, elixir-format
 msgid "Components showcase"
 msgstr "Komponentide ülevaade"
@@ -353,7 +355,7 @@ msgstr "Alustamiseks loo oma esimene kirje."
 msgid "Create your first item to see it appear here."
 msgstr "Loo oma esimene kirje ja see ilmub siia."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:541
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:610
 #, elixir-autogen, elixir-format
 msgid "Current User"
 msgstr "Praegune kasutaja"
@@ -414,13 +416,13 @@ msgstr "Lohistatav loend"
 msgid "Dropdown — compact, for headers and navbars:"
 msgstr "Rippmenüü — kompaktne, päiste ja navigatsiooniribade jaoks:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:613
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:682
 #, elixir-autogen, elixir-format
 msgid "Edit %{file} — this file"
 msgstr "Muuda faili %{file} — see on käesolev fail"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1603
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:549
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:618
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "E-post"
@@ -435,7 +437,7 @@ msgstr "Tühi olek — tuuma empty_state"
 msgid "Empty states"
 msgstr "Tühjad olekud"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:524
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:593
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr "Sisse lülitatud"
@@ -446,7 +448,7 @@ msgstr "Sisse lülitatud"
 msgid "Error"
 msgstr "Viga"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:218
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "Event logged — check the Events tab!"
 msgstr "Sündmus logitud — vaata vahekaarti Sündmused!"
@@ -457,7 +459,7 @@ msgstr "Sündmus logitud — vaata vahekaarti Sündmused!"
 msgid "Events"
 msgstr "Sündmused"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:589
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:658
 #, elixir-autogen, elixir-format
 msgid "Events feed"
 msgstr "Sündmuste voog"
@@ -467,18 +469,18 @@ msgstr "Sündmuste voog"
 msgid "Events logged by the Hello World module. Click the \"Log demo event\" button on the Overview page to add entries."
 msgstr "Hello Worldi mooduli logitud sündmused. Kirjete lisamiseks klõpsa ülevaatelehel nuppu „Logi näidissündmus“."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:408
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:437
 #, elixir-autogen, elixir-format
 msgid "Events tab"
 msgstr "vahekaart Sündmused"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:584
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:653
 #, elixir-autogen, elixir-format
 msgid "Explore the showcase"
 msgstr "Tutvu näidetega"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:224
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:277
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:253
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:306
 #, elixir-autogen, elixir-format
 msgid "Failed to log event. Check the server logs."
 msgstr "Sündmuse logimine ebaõnnestus. Vaata serveri logisid."
@@ -573,7 +575,7 @@ msgstr "Tere"
 msgid "Hello World"
 msgstr "Hello World"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:358
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:387
 #, elixir-autogen, elixir-format
 msgid "Hello World Plugin"
 msgstr "Hello Worldi plugin"
@@ -658,7 +660,7 @@ msgstr "Reasisene — lihtsad tekstilingid, jaluste jaoks:"
 msgid "Items you create will show up in this list."
 msgstr "Sinu loodud kirjed ilmuvad sellesse loendisse."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:520
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:589
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr "Võti"
@@ -673,7 +675,7 @@ msgstr "Keelevahetaja"
 msgid "Last 5 minutes"
 msgstr "Viimased 5 minutit"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:445
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:474
 #, elixir-autogen, elixir-format
 msgid "Last logged at %{time}"
 msgstr "Viimati logitud kell %{time}"
@@ -703,23 +705,23 @@ msgstr "Laadimise olekud"
 msgid "Locale pickers in three variants. Languages is part of core: each variant lists the languages enabled under Settings → Languages."
 msgstr "Keelevalijad kolmes variandis. Keeled on tuuma osa: iga variant loetleb keeled, mis on sisse lülitatud jaotises Seaded → Keeled."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:632
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:701
 #, elixir-autogen, elixir-format
 msgid "Log all mutations via %{function} — see the demo button above"
 msgstr "Logi kõik muudatused funktsiooniga %{function} — vaata ülal olevat näidisnuppu"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:422
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:451
 #, elixir-autogen, elixir-format
 msgid "Log demo event"
 msgstr "Logi näidissündmus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:434
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:463
 #, elixir-autogen, elixir-format
 msgid "Log moderation event"
 msgstr "Logi modereerimissündmus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:418
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:430
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:447
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:459
 #, elixir-autogen, elixir-format
 msgid "Logging…"
 msgstr "Login…"
@@ -749,17 +751,17 @@ msgstr "Modereerimine"
 msgid "Modification time:"
 msgstr "Muutmisaeg:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:518
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:587
 #, elixir-autogen, elixir-format
 msgid "Module"
 msgstr "Moodul"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:515
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:584
 #, elixir-autogen, elixir-format
 msgid "Module Info"
 msgstr "Mooduli info"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:565
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:634
 #, elixir-autogen, elixir-format
 msgid "Module access?"
 msgstr "Juurdepääs moodulile?"
@@ -787,7 +789,7 @@ msgstr "Nimi"
 msgid "Nav tabs"
 msgstr "Navigatsioonivahekaardid"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:604
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:673
 #, elixir-autogen, elixir-format
 msgid "Next Steps"
 msgstr "Järgmised sammud"
@@ -953,7 +955,7 @@ msgstr "Lehitsemine — tuuma pagination"
 msgid "Pending issues"
 msgstr "Ootel probleemid"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:376
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:405
 #, elixir-autogen, elixir-format
 msgid "Permissions"
 msgstr "Õigused"
@@ -1076,12 +1078,12 @@ msgstr "Tulu"
 msgid "Role"
 msgstr "Roll"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:551
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:620
 #, elixir-autogen, elixir-format
 msgid "Roles"
 msgstr "Rollid"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:372
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:401
 #, elixir-autogen, elixir-format
 msgid "Routing"
 msgstr "Marsruutimine"
@@ -1108,7 +1110,7 @@ msgid "Saved note: %{note}"
 msgstr "Salvestatud märkus: %{note}"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1847
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:492
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:561
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr "Salvestan…"
@@ -1135,7 +1137,7 @@ msgstr "Otsin…"
 msgid "Secondary"
 msgstr "Teisene"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:651
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:720
 #, elixir-autogen, elixir-format
 msgid "See %{file} for the full guide"
 msgstr "Täieliku juhendi leiad failist %{file}"
@@ -1212,8 +1214,8 @@ msgstr "Lühidalt:"
 msgid "Show snippet"
 msgstr "Näita koodinäidet"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:460
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:503
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:489
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:572
 #, elixir-autogen, elixir-format
 msgid "Show the code pattern"
 msgstr "Näita koodimustrit"
@@ -1223,7 +1225,7 @@ msgstr "Näita koodimustrit"
 msgid "Shown next to everything you post."
 msgstr "Kuvatakse kõige kõrval, mida postitad."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:384
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:413
 #, elixir-autogen, elixir-format
 msgid "Sidebar tab"
 msgstr "Külgriba vahekaart"
@@ -1375,12 +1377,12 @@ msgstr "Need võtavad kaldkriipsuga algava toortee ja lisavad prefiksi ise. Tee,
 msgid "This button asks the server; the panel stays open through the re-render."
 msgstr "See nupp pöördub serveri poole; paneel jääb uuesti renderdamisel avatuks."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:361
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:390
 #, elixir-autogen, elixir-format
 msgid "This is an external PhoenixKit plugin module. Everything below confirms it's working."
 msgstr "See on väline PhoenixKiti pluginmoodul. Kõik allolev kinnitab, et see töötab."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:606
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:675
 #, elixir-autogen, elixir-format
 msgid "This page is your starting point. Replace it with your own content."
 msgstr "See leht on sinu lähtepunkt. Asenda see oma sisuga."
@@ -1430,7 +1432,7 @@ msgstr "Kirjuta siia"
 msgid "Type something, then press Esc or click outside: the dialog stays open, because closing would discard what you typed. Use Discard or Save."
 msgstr "Kirjuta midagi ja vajuta siis Esc või klõpsa aknast väljapoole: dialoog jääb avatuks, sest sulgemine kaotaks kirjutatu. Kasuta nuppu Loobu või Salvesta."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:622
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "Update callbacks in %{file} — module key, name, tabs"
 msgstr "Uuenda tagasikutseid failis %{file} — mooduli võti, nimi, vahekaardid"
@@ -1451,7 +1453,7 @@ msgstr "Kasutaja abikomponendid. Vajavad kasutajat eellaaditud rollidega."
 msgid "Users"
 msgstr "Kasutajad"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:522
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:591
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr "Versioon"
@@ -1507,17 +1509,17 @@ msgstr "Jah, suurenda"
 msgid "You can make changes here"
 msgstr "Saad siin muudatusi teha"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:134
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:136
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to log events."
 msgstr "Sul ei ole õigust sündmusi logida."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:148
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:177
 #, elixir-autogen, elixir-format
 msgid "You need the \"Moderate\" permission to log moderation events."
 msgstr "Modereerimissündmuste logimiseks on vaja õigust „Modereerimine“."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:440
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:469
 #, elixir-autogen, elixir-format
 msgid "You need the 'hello_world' permission to log events."
 msgstr "Sündmuste logimiseks on vaja õigust 'hello_world'."
@@ -1622,7 +1624,7 @@ msgstr "time_ago, mis uuendab end brauseris ise, ja age_badge."
 msgid "unread"
 msgstr "lugemata"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:544
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:613
 #, elixir-autogen, elixir-format
 msgid "via %{assign}"
 msgstr "assign'i %{assign} kaudu"
@@ -2139,52 +2141,52 @@ msgstr "Tundmatu olek kuvatakse neutraalse märgina, mitte veana. Silt on olekus
 msgid "Typed badges — each takes the data of its own domain:"
 msgstr "Tüübitud märgid — igaüks võtab oma valdkonna andmed:"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:289
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:318
 #, elixir-autogen, elixir-format
 msgid "Casual"
 msgstr "Vaba"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:475
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:544
 #, elixir-autogen, elixir-format
 msgid "Edit the greeting and save: the activity entry records each field that changed, from its old value to its new one."
 msgstr "Muuda tervitust ja salvesta: tegevuskirje salvestab iga muutunud välja vana ja uue väärtuse."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:290
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:319
 #, elixir-autogen, elixir-format
 msgid "Formal"
 msgstr "Ametlik"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:487
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:556
 #, elixir-autogen, elixir-format
 msgid "Greeting"
 msgstr "Tervitus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:269
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:298
 #, elixir-autogen, elixir-format
 msgid "Greeting saved — the Events tab shows what changed."
 msgstr "Tervitus salvestatud — vahekaart Sündmused näitab, mis muutus."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:472
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:541
 #, elixir-autogen, elixir-format
 msgid "Logging an update"
 msgstr "Muudatuse logimine"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:238
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:267
 #, elixir-autogen, elixir-format
 msgid "Nothing changed, so nothing was logged."
 msgstr "Midagi ei muutunud, seega midagi ei logitud."
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:496
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:565
 #, elixir-autogen, elixir-format
 msgid "Save greeting"
 msgstr "Salvesta tervitus"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:488
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:557
 #, elixir-autogen, elixir-format
 msgid "Tone"
 msgstr "Toon"
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:187
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:216
 #, elixir-autogen, elixir-format
 msgid "You do not have permission to edit the greeting."
 msgstr "Sul ei ole õigust tervitust muuta."
@@ -2208,3 +2210,43 @@ msgstr "Logiti, kuid teavitust ei loodud: teavitused on välja lülitatud või o
 #, elixir-autogen, elixir-format
 msgid "Mark ALL of your notifications as seen, from every module, not only the ones this demo sent?"
 msgstr "Kas märkida KÕIK sinu teavitused nähtuks, kõigist moodulitest, mitte ainult selle demo saadetud?"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:501
+#, elixir-autogen, elixir-format
+msgid "Console alert demo"
+msgstr "Konsooli hoiatuse demo"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:152
+#, elixir-autogen, elixir-format
+msgid "Demo alert cleared."
+msgstr "Demohoiatus eemaldatud."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:149
+#, elixir-autogen, elixir-format
+msgid "Demo alert raised. A linked console opens the alert after two check-ins."
+msgstr "Demohoiatus tõstetud. Lingitud konsool avab hoiatuse kahe check-in'i järel."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:158
+#, elixir-autogen, elixir-format
+msgid "Failed to save. Check the server logs."
+msgstr "Salvestamine ebaõnnestus. Vaata serveri logisid."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:520
+#, elixir-autogen, elixir-format
+msgid "Raise demo alert"
+msgstr "Tõsta demohoiatus"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:510
+#, elixir-autogen, elixir-format
+msgid "Raised"
+msgstr "Tõstetud"
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:504
+#, elixir-autogen, elixir-format
+msgid "With this site linked to a PhoenixKit Console and the \"Hello World demo alert\" item shared (Settings → Console), raising the demo alert makes the console tell its owners and operators after two check-ins. Clear it, and two check-ins later they hear it is back to normal."
+msgstr "Kui see sait on lingitud PhoenixKit Console'iga ja üksus „Hello World demo alert” jagatud (Seaded → Konsool), teatab konsool pärast demohoiatuse tõstmist kahe check-in'i järel oma omanikele ja operaatoritele. Eemalda see ja kahe check-in'i järel kuulevad nad, et kõik on jälle korras."
+
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:161
+#, elixir-autogen, elixir-format
+msgid "You do not have permission to do this."
+msgstr "Sul pole selleks õigust."

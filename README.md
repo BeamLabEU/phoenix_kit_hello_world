@@ -1838,7 +1838,9 @@ package discovers a plain function on your module at runtime:
 `phoenix_kit_project_extensions/0` contributes a tab to `phoenix_kit_projects`,
 `automation_nodes/0` contributes nodes to `phoenix_kit_automation` workflows,
 and `console_items/0` declares what core's console agent may share with a
-PhoenixKit Console. This template implements all four as commented references
+PhoenixKit Console (with `notify: :warning` on the demo alert item, which the
+console turns into an alert for its owners and operators: "Raise demo alert" on
+the Overview page tries it). This template implements all four as commented references
 (`lib/phoenix_kit_hello_world.ex`, `web/hello_widget.ex`,
 `web/project_hello_tab_live.ex`). Likewise `resource_links/0` makes your
 resource types clickable in core's activity feed and in `phoenix_kit_comments`
