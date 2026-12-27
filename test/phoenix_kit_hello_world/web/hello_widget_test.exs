@@ -85,6 +85,13 @@ defmodule PhoenixKitHelloWorld.Web.HelloWidgetTest do
       refute html =~ "12 × 8"
     end
 
+    test "card falls back to Hello for a blank or non-text greeting" do
+      for greeting <- ["", "  ", 7] do
+        html = render_widget(view: "card", settings: %{"greeting" => greeting})
+        assert html =~ "Hello, world!", "no greeting for #{inspect(greeting)}"
+      end
+    end
+
     test "counter steps by the number setting on every update (live refresh)" do
       html = render_widget(view: "counter", settings: %{"step" => "5"})
       assert html =~ ">5</span>" or html =~ ">\n    5\n" or html =~ "5"

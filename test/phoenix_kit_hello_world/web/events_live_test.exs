@@ -46,6 +46,25 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
       assert row_count(view) == 0
     end
 
+    test "the dead render, which reads nothing, does not claim the feed is empty", %{
+      conn: conn
+    } do
+      dead = conn |> get(@path) |> html_response(200)
+      refute dead =~ "No events recorded yet"
+    end
+
+    # Renaming the table inside the test's sandbox transaction (rolled back at
+    # the end) makes core's read raise, the way a database fault would.
+    test "a failed read shows an error, not the empty state", %{conn: conn} do
+      Repo.query!("ALTER TABLE phoenix_kit_activities RENAME TO phoenix_kit_activities_gone")
+
+      {:ok, view, _html} =
+        ExUnit.CaptureLog.with_log(fn -> live(conn, @path) end) |> elem(0)
+
+      assert has_element?(view, "#events-load-error", "Could not load events")
+      refute render(view) =~ "No events recorded yet"
+    end
+
     test "renders no page-level header or width cap", %{conn: conn} do
       {:ok, _view, html} = live(conn, @path)
 
@@ -182,6 +201,14 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
 
       assert has_element?(view, "#entry-#{demo.uuid}")
       assert has_element?(view, "#entry-#{greeting.uuid}")
+    end
+
+    test "a filter payload of the wrong shape is ignored", %{view: view, demo: demo} do
+      for params <- [%{"filter" => "x"}, %{}, %{"filter" => %{"action" => ["a"]}}] do
+        render_change(view, "filter", params)
+      end
+
+      assert has_element?(view, "#entry-#{demo.uuid}")
     end
 
     test "the form is core's <.select> inside a form with an id", %{view: view} do

@@ -107,14 +107,15 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
 
   # ── Managing (mark seen / dismiss) ───────────────────────────────────────────
 
+  # The uuid is client input: core matches it against a UUID primary key, so
+  # anything that is not a UUID would raise there. Cast first and ignore a
+  # value that does not cast.
   def handle_event("mark_seen", %{"uuid" => uuid}, socket) do
-    with_user(socket, &PhoenixKit.Notifications.mark_seen(&1, uuid))
-    {:noreply, refresh(socket)}
+    with_notification(socket, uuid, &PhoenixKit.Notifications.mark_seen/2)
   end
 
   def handle_event("dismiss", %{"uuid" => uuid}, socket) do
-    with_user(socket, &PhoenixKit.Notifications.dismiss(&1, uuid))
-    {:noreply, refresh(socket)}
+    with_notification(socket, uuid, &PhoenixKit.Notifications.dismiss/2)
   end
 
   def handle_event("mark_all_seen", _params, socket) do
@@ -126,6 +127,10 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
     with_user(socket, &PhoenixKit.Notifications.dismiss_all/1)
     {:noreply, refresh(socket)}
   end
+
+  # Everything the clauses above did not match — a payload of the wrong shape
+  # from a stale page or a crafted push — is ignored rather than crashed on.
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
 
   # ── Live updates ─────────────────────────────────────────────────────────────
   # Core broadcasts on the per-user topic; we just refresh on any of them.
@@ -229,10 +234,22 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
               {gettext("Your recent notifications")}
             </h2>
             <div class="flex gap-2">
-              <button class="btn btn-ghost btn-xs" phx-click="mark_all_seen" phx-disable-with={gettext("Marking…")}>
+              <%!-- Core's bulk calls act on every notification the user has,
+                   from every module — not only this demo's five rows. --%>
+              <button
+                class="btn btn-ghost btn-xs"
+                phx-click="mark_all_seen"
+                phx-disable-with={gettext("Marking…")}
+                data-confirm={gettext("Mark ALL of your notifications as seen, from every module, not only the ones this demo sent?")}
+              >
                 {gettext("Mark all seen")}
               </button>
-              <button class="btn btn-ghost btn-xs" phx-click="dismiss_all" phx-disable-with={gettext("Dismissing…")}>
+              <button
+                class="btn btn-ghost btn-xs"
+                phx-click="dismiss_all"
+                phx-disable-with={gettext("Dismissing…")}
+                data-confirm={gettext("Dismiss ALL of your notifications, from every module, not only the ones this demo sent?")}
+              >
                 {gettext("Dismiss all")}
               </button>
             </div>
@@ -252,7 +269,19 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
             <li :for={n <- @recent} class="flex items-center gap-3 py-2">
               <.icon name={n.icon} class="w-5 h-5 text-base-content/60 shrink-0" />
               <div class="flex flex-col min-w-0 flex-1">
-                <span class={["text-sm truncate", n.seen_at && "text-base-content/50"]}>{n.text}</span>
+                <.link
+                  :if={n.link}
+                  navigate={n.link}
+                  class={["text-sm truncate link link-hover", n.seen_at && "text-base-content/50"]}
+                >
+                  {n.text}
+                </.link>
+                <span
+                  :if={!n.link}
+                  class={["text-sm truncate", n.seen_at && "text-base-content/50"]}
+                >
+                  {n.text}
+                </span>
                 <span :if={is_nil(n.seen_at)} class="text-xs text-primary">
                   {gettext("unread")}
                 </span>
@@ -343,6 +372,7 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
 
       %{
         uuid: n.uuid,
+        activity_uuid: n.activity_uuid,
         seen_at: n.seen_at,
         icon: rendered.icon,
         text: rendered.text,
@@ -371,9 +401,27 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
     end
   end
 
-  # Never report success the log did not confirm: branch on its result.
-  defp sent({:ok, _entry}, socket, message) do
-    {:noreply, socket |> put_flash(:info, message) |> refresh()}
+  # Never report success the log did not confirm: branch on its result. A
+  # logged activity is not yet a notification — core skips the fan-out when
+  # notifications are off, the user muted the type, or the inbox is on a
+  # digest cadence — and `log/3` answers `{:ok, entry}` either way. The
+  # fan-out runs inside `log/3`, so a row for this entry exists by now or not
+  # at all.
+  defp sent({:ok, entry}, socket, message) do
+    socket = refresh(socket)
+
+    if Enum.any?(socket.assigns.recent, &(&1.activity_uuid == entry.uuid)) do
+      {:noreply, put_flash(socket, :info, message)}
+    else
+      {:noreply,
+       put_flash(
+         socket,
+         :warning,
+         gettext(
+           "Logged, but no notification was created: notifications are off, or you muted or digest this type."
+         )
+       )}
+    end
   end
 
   defp sent({:error, reason}, socket, _message) do
@@ -381,6 +429,17 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLive do
 
     {:noreply,
      put_flash(socket, :error, gettext("Could not send the notification. Check the server logs."))}
+  end
+
+  defp with_notification(socket, uuid, fun) do
+    case is_binary(uuid) && Ecto.UUID.cast(uuid) do
+      {:ok, uuid} ->
+        with_user(socket, &fun.(&1, uuid))
+        {:noreply, refresh(socket)}
+
+      _ ->
+        {:noreply, socket}
+    end
   end
 
   defp with_user(socket, fun) do
