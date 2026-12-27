@@ -21,7 +21,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
   pattern. Every mutating operation in your module should log an activity so actions
   are auditable in the Events tab and the global /admin/activity page.
 
-  See `log_demo_event/1` for the pattern: core's `PhoenixKit.Activity.log/3`
+  See the private `log_event/3` for the pattern: core's `PhoenixKit.Activity.log/3`
   (module key, action, options — it never raises) with the acting user read
   by `PhoenixKitWeb.Actor`.
 
@@ -105,6 +105,7 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
        module_access: module_access?(socket),
        can_moderate: false,
        module_enabled: false,
+       demo_level: "critical",
        last_logged_at: nil,
        demo_event_snippet: @demo_event_snippet,
        update_snippet: @update_snippet,
@@ -132,6 +133,32 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
       log_and_report(socket, "hello_world.demo_event", "showcase_button")
     else
       {:noreply, put_flash(socket, :error, gettext("You do not have permission to log events."))}
+    end
+  end
+
+  def handle_event("demo_notice", %{"level" => level}, socket)
+      when level in ["info", "warning", "critical"] do
+    if module_access?(socket) do
+      result =
+        PhoenixKitHelloWorld.send_demo_notice(
+          String.to_existing_atom(level),
+          PhoenixKitWeb.Actor.opts(socket)
+        )
+
+      {:noreply, socket |> assign(:demo_level, level) |> notice_flash(result, :sent)}
+    else
+      {:noreply, put_flash(socket, :error, gettext("You do not have permission to do this."))}
+    end
+  end
+
+  def handle_event("demo_notice", _params, socket), do: {:noreply, socket}
+
+  def handle_event("demo_notice_resolve", _params, socket) do
+    if module_access?(socket) do
+      result = PhoenixKitHelloWorld.resolve_demo_notice(PhoenixKitWeb.Actor.opts(socket))
+      {:noreply, notice_flash(socket, result, :resolved)}
+    else
+      {:noreply, put_flash(socket, :error, gettext("You do not have permission to do this."))}
     end
   end
 
@@ -224,6 +251,37 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
          put_flash(socket, :error, gettext("Failed to log event. Check the server logs."))}
     end
   end
+
+  # ── The demo console alert ──────────────────────────────────────
+
+  defp notice_flash(socket, :ok, :sent),
+    do:
+      put_flash(
+        socket,
+        :info,
+        gettext("Demo notification queued. The console gets it within about 15 seconds.")
+      )
+
+  defp notice_flash(socket, :ok, :resolved),
+    do: put_flash(socket, :info, gettext("Resolved. The console closes the demo notice."))
+
+  defp notice_flash(socket, {:error, reason}, _what),
+    do: put_flash(socket, :error, notice_error(reason))
+
+  defp notice_error(:not_linked), do: gettext("This site isn't linked to a console yet.")
+
+  defp notice_error(:not_shared),
+    do: gettext("Notices are off for this site: switch them on in Settings → Console.")
+
+  defp notice_error(:console_unsupported), do: gettext("The linked console doesn't take notices.")
+
+  defp notice_error(:console_not_installed),
+    do: gettext("Sending notices needs the phoenix_kit_console package on this site.")
+
+  defp notice_error(:outbox_full),
+    do: gettext("Too many notices are waiting for the console. Try again later.")
+
+  defp notice_error(_reason), do: gettext("The notice could not be sent.")
 
   # ── Logging an update with what changed ─────────────────────────
 
@@ -461,6 +519,52 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
             </summary>
             <pre class="text-xs bg-base-200 p-3 rounded mt-2 overflow-x-auto"><code>{@demo_event_snippet}</code></pre>
           </details>
+        </div>
+      </div>
+
+      <%!-- Console notices demo --%>
+      <div :if={@module_access} class="card bg-base-100 shadow-xl" id="hello-demo-notice">
+        <div class="card-body">
+          <h3 class="card-title text-lg">
+            <.icon name="hero-megaphone" class="w-5 h-5" />
+            {gettext("Console notification demo")}
+          </h3>
+          <p class="text-base-content/70 text-sm">
+            {gettext(
+              "With this site linked to a PhoenixKit Console and notices switched on (Settings → Console), this sends a fake \"Demo service signed everyone out\" at the level you pick: the console shows it on the site's Notices tab and tells its owners and operators. Resolve says it is over."
+            )}
+          </p>
+          <form
+            id="hello-demo-notice-form"
+            phx-submit="demo_notice"
+            class="flex flex-wrap items-end gap-3 mt-3"
+          >
+            <div class="flex flex-col gap-1">
+              <span id="hello-demo-notice-level-label" class="text-xs text-base-content/70">{gettext("Level")}</span>
+              <label class="select select-sm">
+                <select name="level" id="hello-demo-notice-level" aria-labelledby="hello-demo-notice-level-label">
+                  <option value="critical" selected={@demo_level == "critical"}>
+                    {gettext("Critical")}
+                  </option>
+                  <option value="warning" selected={@demo_level == "warning"}>
+                    {gettext("Warning")}
+                  </option>
+                  <option value="info" selected={@demo_level == "info"}>{gettext("Info")}</option>
+                </select>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-warning btn-sm" id="hello-demo-notice-send">
+              {gettext("Send demo notification")}
+            </button>
+            <button
+              type="button"
+              phx-click="demo_notice_resolve"
+              class="btn btn-outline btn-sm"
+              id="hello-demo-notice-resolve"
+            >
+              {gettext("Resolve")}
+            </button>
+          </form>
         </div>
       </div>
 

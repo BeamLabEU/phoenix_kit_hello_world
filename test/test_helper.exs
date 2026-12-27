@@ -96,6 +96,28 @@ Application.put_env(:phoenix_kit_hello_world, :test_repo_available, repo_availab
 # Exclude integration tests when DB is not available
 exclude = if repo_available, do: [], else: [:integration]
 
+# Tests for behaviour that exists in local core but not in the released pin.
+# They fail against Hex because the feature isn't there yet, so the default
+# run skips them:
+#
+#     PHOENIX_KIT_PATH=../phoenix_kit mix test --include needs_unreleased_core
+#
+# Currently: none. Delete each from the tests and this line once the pin catches up.
+exclude = exclude ++ [:needs_unreleased_core]
+
+# The console's site side (`console_items/0`'s reader, `notify/2`) is the
+# phoenix_kit_console package, which is no dependency of this module. Its tests
+# run against a local checkout, which mix.exs adds as a test-only dep:
+#
+#     PHOENIX_KIT_CONSOLE_PATH=../phoenix_kit_console mix deps.get
+#     PHOENIX_KIT_CONSOLE_PATH=../phoenix_kit_console mix test
+#
+# Without it they are excluded, and the tests of the package being absent run.
+exclude =
+  if Code.ensure_loaded?(PhoenixKitConsole),
+    do: exclude ++ [:without_phoenix_kit_console],
+    else: exclude ++ [:needs_phoenix_kit_console]
+
 # Force PhoenixKit's URL prefix cache to an empty string for tests so
 # `Paths.index()` etc. produce paths the test router can match. The test
 # database is single-language, and core emits no locale segment there since
