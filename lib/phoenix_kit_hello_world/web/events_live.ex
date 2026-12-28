@@ -43,13 +43,16 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
 
   @per_page 20
 
-  # Every action this module logs (`Web.HelloLive`, `Web.NotificationsLive`).
+  # Every action this module logs (`Web.HelloLive`, `Web.NotificationsLive`, and
+  # the console notices in `PhoenixKitHelloWorld`).
   # Add an action there and it is added here, or it cannot be filtered on;
   # `events_live_test.exs` drives the real senders and fails on a missing one.
   @action_types ~w(
     hello.custom
     hello.greeting
     hello_world.demo_event
+    hello_world.demo_notice_resolved
+    hello_world.demo_notice_sent
     hello_world.greeting_updated
     hello_world.moderation_event
   )

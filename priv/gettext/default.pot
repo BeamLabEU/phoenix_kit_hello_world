@@ -23,17 +23,17 @@ msgstr[1] ""
 msgid "%{count} unread"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:250
+#: lib/phoenix_kit_hello_world/web/events_live.ex:253
 #, elixir-autogen, elixir-format
 msgid "%{count}d ago"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:247
+#: lib/phoenix_kit_hello_world/web/events_live.ex:250
 #, elixir-autogen, elixir-format
 msgid "%{count}h ago"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:244
+#: lib/phoenix_kit_hello_world/web/events_live.ex:247
 #, elixir-autogen, elixir-format
 msgid "%{count}m ago"
 msgstr ""
@@ -94,7 +94,7 @@ msgstr ""
 msgid "Accept a reorder only when the ids are exactly a permutation of the ones you rendered. The drag behaviour comes from a core hook."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:275
+#: lib/phoenix_kit_hello_world/web/events_live.ex:278
 #, elixir-autogen, elixir-format
 msgid "Action"
 msgstr ""
@@ -140,7 +140,7 @@ msgstr ""
 msgid "Admin layout"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:666
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:669
 #, elixir-autogen, elixir-format
 msgid "Admin?"
 msgstr ""
@@ -155,7 +155,7 @@ msgstr ""
 msgid "Alerts"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:278
+#: lib/phoenix_kit_hello_world/web/events_live.ex:281
 #, elixir-autogen, elixir-format
 msgid "All Actions"
 msgstr ""
@@ -209,7 +209,7 @@ msgstr ""
 msgid "Bio"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:747
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:750
 #, elixir-autogen, elixir-format
 msgid "Browse %{link} to see what's available"
 msgstr ""
@@ -234,7 +234,7 @@ msgstr ""
 msgid "Buttons — one visible button per language:"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:673
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:676
 #, elixir-autogen, elixir-format
 msgid "Can moderate?"
 msgstr ""
@@ -260,7 +260,7 @@ msgid "Choose one"
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:2355
-#: lib/phoenix_kit_hello_world/web/events_live.ex:284
+#: lib/phoenix_kit_hello_world/web/events_live.ex:287
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr ""
@@ -280,9 +280,9 @@ msgstr ""
 msgid "Collapsible sections"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:393
+#: lib/phoenix_kit_hello_world.ex:395
 #: lib/phoenix_kit_hello_world/web/components_live.ex:154
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:748
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:751
 #, elixir-autogen, elixir-format
 msgid "Components"
 msgstr ""
@@ -292,7 +292,7 @@ msgstr ""
 msgid "Components not shown here"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:698
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:701
 #, elixir-autogen, elixir-format
 msgid "Components showcase"
 msgstr ""
@@ -353,7 +353,7 @@ msgstr ""
 msgid "Create your first item to see it appear here."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:645
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:648
 #, elixir-autogen, elixir-format
 msgid "Current User"
 msgstr ""
@@ -414,13 +414,13 @@ msgstr ""
 msgid "Dropdown — compact, for headers and navbars:"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:717
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:720
 #, elixir-autogen, elixir-format
 msgid "Edit %{file} — this file"
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1603
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:653
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:656
 #, elixir-autogen, elixir-format
 msgid "Email"
 msgstr ""
@@ -435,7 +435,7 @@ msgstr ""
 msgid "Empty states"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:628
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:631
 #, elixir-autogen, elixir-format
 msgid "Enabled"
 msgstr ""
@@ -451,18 +451,18 @@ msgstr ""
 msgid "Event logged — check the Events tab!"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:392
-#: lib/phoenix_kit_hello_world/web/events_live.ex:62
+#: lib/phoenix_kit_hello_world.ex:394
+#: lib/phoenix_kit_hello_world/web/events_live.ex:65
 #, elixir-autogen, elixir-format
 msgid "Events"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:693
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:696
 #, elixir-autogen, elixir-format
 msgid "Events feed"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:66
+#: lib/phoenix_kit_hello_world/web/events_live.ex:69
 #, elixir-autogen, elixir-format
 msgid "Events logged by the Hello World module. Click the \"Log demo event\" button on the Overview page to add entries."
 msgstr ""
@@ -472,7 +472,7 @@ msgstr ""
 msgid "Events tab"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:688
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:691
 #, elixir-autogen, elixir-format
 msgid "Explore the showcase"
 msgstr ""
@@ -548,7 +548,7 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:366
+#: lib/phoenix_kit_hello_world/web/events_live.ex:369
 #, elixir-autogen, elixir-format
 msgid "Head back to the Overview page and click \"Log demo event\"."
 msgstr ""
@@ -564,9 +564,9 @@ msgstr ""
 msgid "Hello"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:390
+#: lib/phoenix_kit_hello_world.ex:392
 #: lib/phoenix_kit_hello_world/web/components_live.ex:155
-#: lib/phoenix_kit_hello_world/web/events_live.ex:63
+#: lib/phoenix_kit_hello_world/web/events_live.ex:66
 #: lib/phoenix_kit_hello_world/web/hello_live.ex:100
 #: lib/phoenix_kit_hello_world/web/notifications_live.ex:69
 #, elixir-autogen, elixir-format
@@ -639,7 +639,7 @@ msgid "Implement the optional notification_types/0 callback on your module so it
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:754
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:552
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:550
 #, elixir-autogen, elixir-format
 msgid "Info"
 msgstr ""
@@ -659,7 +659,7 @@ msgstr ""
 msgid "Items you create will show up in this list."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:624
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:627
 #, elixir-autogen, elixir-format
 msgid "Key"
 msgstr ""
@@ -704,7 +704,7 @@ msgstr ""
 msgid "Locale pickers in three variants. Languages is part of core: each variant lists the languages enabled under Settings → Languages."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:736
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:739
 #, elixir-autogen, elixir-format
 msgid "Log all mutations via %{function} — see the demo button above"
 msgstr ""
@@ -740,7 +740,7 @@ msgstr ""
 msgid "Modals"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:395
+#: lib/phoenix_kit_hello_world.ex:397
 #, elixir-autogen, elixir-format
 msgid "Moderate"
 msgstr ""
@@ -750,17 +750,17 @@ msgstr ""
 msgid "Modification time:"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:622
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:625
 #, elixir-autogen, elixir-format
 msgid "Module"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:619
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:622
 #, elixir-autogen, elixir-format
 msgid "Module Info"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:669
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:672
 #, elixir-autogen, elixir-format
 msgid "Module access?"
 msgstr ""
@@ -788,7 +788,7 @@ msgstr ""
 msgid "Nav tabs"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:708
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:711
 #, elixir-autogen, elixir-format
 msgid "Next Steps"
 msgstr ""
@@ -798,12 +798,12 @@ msgstr ""
 msgid "Nice — you did the thing."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:371
+#: lib/phoenix_kit_hello_world/web/events_live.ex:374
 #, elixir-autogen, elixir-format
 msgid "No events match this filter."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:365
+#: lib/phoenix_kit_hello_world/web/events_live.ex:368
 #, elixir-autogen, elixir-format
 msgid "No events recorded yet"
 msgstr ""
@@ -849,7 +849,7 @@ msgstr ""
 msgid "Nothing here yet"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:394
+#: lib/phoenix_kit_hello_world.ex:396
 #: lib/phoenix_kit_hello_world/web/notifications_live.ex:68
 #, elixir-autogen, elixir-format
 msgid "Notifications"
@@ -923,7 +923,7 @@ msgstr ""
 msgid "Outline"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world.ex:391
+#: lib/phoenix_kit_hello_world.ex:393
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1288
 #, elixir-autogen, elixir-format
 msgid "Overview"
@@ -1077,7 +1077,7 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:655
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:658
 #, elixir-autogen, elixir-format
 msgid "Roles"
 msgstr ""
@@ -1109,7 +1109,7 @@ msgid "Saved note: %{note}"
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1847
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:596
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:599
 #, elixir-autogen, elixir-format
 msgid "Saving…"
 msgstr ""
@@ -1136,7 +1136,7 @@ msgstr ""
 msgid "Secondary"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:755
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:758
 #, elixir-autogen, elixir-format
 msgid "See %{file} for the full guide"
 msgstr ""
@@ -1177,6 +1177,7 @@ msgstr ""
 msgid "Send with custom display"
 msgstr ""
 
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:556
 #: lib/phoenix_kit_hello_world/web/notifications_live.ex:192
 #: lib/phoenix_kit_hello_world/web/notifications_live.ex:196
 #, elixir-autogen, elixir-format
@@ -1214,7 +1215,7 @@ msgid "Show snippet"
 msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/hello_live.ex:518
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:607
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:610
 #, elixir-autogen, elixir-format
 msgid "Show the code pattern"
 msgstr ""
@@ -1274,7 +1275,7 @@ msgstr ""
 msgid "Summary cards showing a metric with an icon and label."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:335
+#: lib/phoenix_kit_hello_world/web/events_live.ex:338
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr ""
@@ -1381,7 +1382,7 @@ msgstr ""
 msgid "This is an external PhoenixKit plugin module. Everything below confirms it's working."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:710
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:713
 #, elixir-autogen, elixir-format
 msgid "This page is your starting point. Replace it with your own content."
 msgstr ""
@@ -1431,7 +1432,7 @@ msgstr ""
 msgid "Type something, then press Esc or click outside: the dialog stays open, because closing would discard what you typed. Use Discard or Save."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:726
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:729
 #, elixir-autogen, elixir-format
 msgid "Update callbacks in %{file} — module key, name, tabs"
 msgstr ""
@@ -1452,7 +1453,7 @@ msgstr ""
 msgid "Users"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:626
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:629
 #, elixir-autogen, elixir-format
 msgid "Version"
 msgstr ""
@@ -1462,7 +1463,7 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:348
+#: lib/phoenix_kit_hello_world/web/events_live.ex:351
 #, elixir-autogen, elixir-format
 msgid "View details"
 msgstr ""
@@ -1474,7 +1475,7 @@ msgstr ""
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:752
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1109
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:550
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:549
 #, elixir-autogen, elixir-format
 msgid "Warning"
 msgstr ""
@@ -1584,7 +1585,7 @@ msgstr ""
 msgid "daisyUI's collapse, and core's accordion — a native details element that keeps the state the user left it in."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:382
+#: lib/phoenix_kit_hello_world/web/events_live.ex:385
 #, elixir-autogen, elixir-format
 msgid "events"
 msgstr ""
@@ -1594,7 +1595,7 @@ msgstr ""
 msgid "featured — the first-run state of a whole page:"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:241
+#: lib/phoenix_kit_hello_world/web/events_live.ex:244
 #, elixir-autogen, elixir-format
 msgid "just now"
 msgstr ""
@@ -1624,7 +1625,7 @@ msgstr ""
 msgid "unread"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:648
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:651
 #, elixir-autogen, elixir-format
 msgid "via %{assign}"
 msgstr ""
@@ -1634,7 +1635,7 @@ msgstr ""
 msgid "world"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:288
+#: lib/phoenix_kit_hello_world/web/events_live.ex:291
 #, elixir-autogen, elixir-format
 msgid "%{count} event"
 msgid_plural "%{count} events"
@@ -2146,7 +2147,7 @@ msgstr ""
 msgid "Casual"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:579
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:582
 #, elixir-autogen, elixir-format
 msgid "Edit the greeting and save: the activity entry records each field that changed, from its old value to its new one."
 msgstr ""
@@ -2156,7 +2157,7 @@ msgstr ""
 msgid "Formal"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:591
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:594
 #, elixir-autogen, elixir-format
 msgid "Greeting"
 msgstr ""
@@ -2166,7 +2167,7 @@ msgstr ""
 msgid "Greeting saved — the Events tab shows what changed."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:576
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:579
 #, elixir-autogen, elixir-format
 msgid "Logging an update"
 msgstr ""
@@ -2176,12 +2177,12 @@ msgstr ""
 msgid "Nothing changed, so nothing was logged."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:600
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:603
 #, elixir-autogen, elixir-format
 msgid "Save greeting"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:592
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:595
 #, elixir-autogen, elixir-format
 msgid "Tone"
 msgstr ""
@@ -2191,7 +2192,7 @@ msgstr ""
 msgid "You do not have permission to edit the greeting."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:358
+#: lib/phoenix_kit_hello_world/web/events_live.ex:361
 #, elixir-autogen, elixir-format
 msgid "Could not load events. Check the server logs and reload the page."
 msgstr ""
@@ -2222,7 +2223,7 @@ msgstr ""
 msgid "Console notification demo"
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:547
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:548
 #, elixir-autogen, elixir-format
 msgid "Critical"
 msgstr ""
@@ -2232,7 +2233,7 @@ msgstr ""
 msgid "Demo notification queued. The console gets it within about 15 seconds."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:543
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:545
 #, elixir-autogen, elixir-format
 msgid "Level"
 msgstr ""
@@ -2242,7 +2243,7 @@ msgstr ""
 msgid "Notices are off for this site: switch them on in Settings → Console."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:565
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:568
 #, elixir-autogen, elixir-format
 msgid "Resolve"
 msgstr ""
@@ -2252,7 +2253,7 @@ msgstr ""
 msgid "Resolved. The console closes the demo notice."
 msgstr ""
 
-#: lib/phoenix_kit_hello_world/web/hello_live.ex:557
+#: lib/phoenix_kit_hello_world/web/hello_live.ex:560
 #, elixir-autogen, elixir-format
 msgid "Send demo notification"
 msgstr ""

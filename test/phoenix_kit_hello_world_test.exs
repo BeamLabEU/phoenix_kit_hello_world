@@ -162,6 +162,25 @@ defmodule PhoenixKitHelloWorldTest do
     end
   end
 
+  describe "callbacks table in the moduledoc" do
+    # The README points here instead of keeping a second copy, so raising the
+    # core floor has to bring the table along. `mix.lock` resolves the floor.
+    test "names exactly the callbacks of PhoenixKit.Module at the core floor" do
+      source = File.read!("lib/phoenix_kit_hello_world.ex")
+
+      documented =
+        for [_, name, arity] <- Regex.scan(~r/^  \| `([a-z_?]+)\/(\d+)`/m, source),
+            do: "#{name}/#{arity}"
+
+      callbacks =
+        for {name, arity} <- PhoenixKit.Module.behaviour_info(:callbacks), do: "#{name}/#{arity}"
+
+      if System.get_env("PHOENIX_KIT_PATH") in [nil, ""] do
+        assert Enum.sort(documented) == Enum.sort(callbacks)
+      end
+    end
+  end
+
   describe "optional callbacks have defaults" do
     test "get_config/0 returns a map" do
       config = PhoenixKitHelloWorld.get_config()

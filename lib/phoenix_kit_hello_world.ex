@@ -133,8 +133,10 @@ defmodule PhoenixKitHelloWorld do
   | `handoff_snapshot/1`         | No        | no   | State that follows a visitor to another of the domains    |
   | `handoff_apply/2`            | No        | no   | Takes that state in on the domain the visitor lands on    |
   | `sign_in_methods/0`          | No        | no   | Extra buttons on the log-in and registration pages        |
+  | `sign_in_credentials/2`      | No        | no   | Counts or ends this module's own ways to sign a user in   |
+  | `encrypted_columns/0`        | No        | no   | Own encrypted columns, for `integrations.rotate_key`      |
 
-  That is every callback of core 3.13.0, this module's floor. A callback a later
+  That is every callback of core 3.14.1, this module's floor. A callback a later
   core adds is optional too; a module using one raises its floor to that release.
 
   Further integrations are **duck-typed** — plain functions another package
@@ -719,11 +721,15 @@ defmodule PhoenixKitHelloWorld do
   # dependency of this module): tests give a fake one, and a site without
   # the package answers `{:error, :console_not_installed}` rather than
   # crashing the page.
+  #
+  # Asked up front, not by rescuing `UndefinedFunctionError`: that would also
+  # catch one raised inside an installed package and report it as missing.
   defp notice(fun, args) do
     agent = Application.get_env(:phoenix_kit_hello_world, :console_agent, PhoenixKitConsole)
-    apply(agent, fun, args)
-  rescue
-    UndefinedFunctionError -> {:error, :console_not_installed}
+
+    if Code.ensure_loaded?(agent) and function_exported?(agent, fun, length(args)),
+      do: apply(agent, fun, args),
+      else: {:error, :console_not_installed}
   end
 
   defp logged(:ok, action, metadata, opts) do

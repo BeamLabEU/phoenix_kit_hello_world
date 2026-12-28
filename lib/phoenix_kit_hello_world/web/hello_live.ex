@@ -539,21 +539,24 @@ defmodule PhoenixKitHelloWorld.Web.HelloLive do
             phx-submit="demo_notice"
             class="flex flex-wrap items-end gap-3 mt-3"
           >
-            <div class="flex flex-col gap-1">
-              <span id="hello-demo-notice-level-label" class="text-xs text-base-content/70">{gettext("Level")}</span>
-              <label class="select select-sm">
-                <select name="level" id="hello-demo-notice-level" aria-labelledby="hello-demo-notice-level-label">
-                  <option value="critical" selected={@demo_level == "critical"}>
-                    {gettext("Critical")}
-                  </option>
-                  <option value="warning" selected={@demo_level == "warning"}>
-                    {gettext("Warning")}
-                  </option>
-                  <option value="info" selected={@demo_level == "info"}>{gettext("Info")}</option>
-                </select>
-              </label>
-            </div>
-            <button type="submit" class="btn btn-warning btn-sm" id="hello-demo-notice-send">
+            <.select
+              id="hello-demo-notice-level"
+              name="level"
+              label={gettext("Level")}
+              value={@demo_level}
+              options={[
+                {gettext("Critical"), "critical"},
+                {gettext("Warning"), "warning"},
+                {gettext("Info"), "info"}
+              ]}
+              class="select-sm"
+            />
+            <button
+              type="submit"
+              phx-disable-with={gettext("Sending…")}
+              class="btn btn-warning btn-sm"
+              id="hello-demo-notice-send"
+            >
               {gettext("Send demo notification")}
             </button>
             <button

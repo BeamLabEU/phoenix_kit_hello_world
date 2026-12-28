@@ -87,8 +87,30 @@ defmodule PhoenixKitHelloWorld.ConsoleDemoNoticeTest do
     refute_received {:resolve, _, _}
   end
 
-  test "a level the page doesn't offer is ignored" do
+  test "a level the page doesn't offer is ignored", %{conn: conn} do
+    scope = fake_scope(permissions: ["hello_world"])
+    {:ok, view, _html} = live(put_test_scope(conn, scope), "/admin/hello-world")
+
+    render_submit(view, "demo_notice", %{"level" => "panic"})
+    render_submit(view, "demo_notice", %{})
+
+    refute_received {:notify, _, _}
+    assert actions(scope.user.uuid) == []
     assert_raise FunctionClauseError, fn -> PhoenixKitHelloWorld.send_demo_notice(:panic) end
+  end
+
+  # An installed console that is broken inside must not read as "not installed".
+  defmodule BrokenAgent do
+    def notify(_key, _opts),
+      do: raise(UndefinedFunctionError, module: Gone, function: :gone, arity: 0)
+  end
+
+  test "an undefined function inside the console package is not reported as a missing package" do
+    Application.put_env(:phoenix_kit_hello_world, :console_agent, BrokenAgent)
+    assert_raise UndefinedFunctionError, fn -> PhoenixKitHelloWorld.send_demo_notice(:info) end
+
+    # A console without the function at all is.
+    assert {:error, :console_not_installed} = PhoenixKitHelloWorld.resolve_demo_notice()
   end
 
   test "the console items carry no alert any more" do

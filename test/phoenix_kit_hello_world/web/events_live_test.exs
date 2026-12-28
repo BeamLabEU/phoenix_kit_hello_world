@@ -36,6 +36,12 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
     |> LazyHTML.attribute("value")
   end
 
+  # Stands in for `PhoenixKitConsole`, which is no dependency of this module.
+  defmodule AcceptingConsole do
+    def notify(_key, _opts), do: :ok
+    def resolve(_key, _opts), do: :ok
+  end
+
   describe "empty feed" do
     test "renders the total counter and the empty state", %{conn: conn} do
       {:ok, view, html} = live(conn, @path)
@@ -255,6 +261,12 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
         "greeting" => %{"text" => "Hi there", "tone" => "formal"}
       })
 
+      # The console buttons log only what the console's site side accepted.
+      Application.put_env(:phoenix_kit_hello_world, :console_agent, AcceptingConsole)
+      on_exit(fn -> Application.delete_env(:phoenix_kit_hello_world, :console_agent) end)
+      render_submit(overview, "demo_notice", %{"level" => "info"})
+      render_click(overview, "demo_notice_resolve", %{})
+
       {:ok, notifications, _html} = live(conn, "/admin/hello-world/notifications")
       render_click(notifications, "send_basic", %{})
       render_click(notifications, "send_custom", %{})
@@ -266,7 +278,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
         |> List.flatten()
         |> Enum.sort()
 
-      assert length(logged) == 5
+      assert length(logged) == 7
 
       {:ok, view, _html} = live(conn, @path)
       assert Enum.sort(option_values(view) -- [""]) == logged
