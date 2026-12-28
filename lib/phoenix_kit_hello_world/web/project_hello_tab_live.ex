@@ -53,8 +53,8 @@ defmodule PhoenixKitHelloWorld.Web.ProjectHelloTabLive do
   # A view embedded with `live_render/3` skips the live session's `on_mount`:
   # the page's Content-Security-Policy nonces arrive in the embed session and
   # are restored here, so an inline `<style>` a core component renders in this
-  # tab carries the nonce. A no-op on a core without `PhoenixKitWeb.CSP`.
-  on_mount(PhoenixKitHelloWorld.Web.CSP)
+  # tab carries the nonce.
+  on_mount(PhoenixKitWeb.CSP)
 
   @impl true
   def mount(_params, session, socket) do
@@ -96,6 +96,19 @@ defmodule PhoenixKitHelloWorld.Web.ProjectHelloTabLive do
 
   defp put_locale(_absent), do: :ok
 
+  # The hub stores the config values as the admin typed them, so a cleared
+  # Greeting arrives as "" (or whitespace): treat that like no greeting, or
+  # the tab's only action renders as an empty button.
+  defp button_label(config) do
+    case Map.get(config, "greeting") do
+      greeting when is_binary(greeting) ->
+        if String.trim(greeting) == "", do: gettext("Hello"), else: greeting
+
+      _absent ->
+        gettext("Hello")
+    end
+  end
+
   @impl true
   def render(assigns) do
     ~H"""
@@ -123,7 +136,7 @@ defmodule PhoenixKitHelloWorld.Web.ProjectHelloTabLive do
               phx-disable-with={gettext("Greeting…")}
               class="btn btn-primary btn-sm"
             >
-              {Map.get(@config, "greeting") || gettext("Hello")}
+              {button_label(@config)}
             </button>
             <span :if={@greetings > 0} class="text-sm opacity-70">
               {ngettext("Greeted %{count} time", "Greeted %{count} times", @greetings)}

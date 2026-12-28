@@ -123,11 +123,29 @@ defmodule PhoenixKitHelloWorld do
   | `email_templates/0`          | No        | no   | Email templates the admin can preview and edit            |
   | `job_kinds/0`                | No        | no   | Kinds of long-running run shown under Admin → Jobs        |
   | `api_tools/0`                | No        | no   | REST operations core builds from this module's tools      |
+  | `api_problems/0`             | No        | no   | Error codes this module's API tools answer with           |
+  | `file_references/0`          | No        | no   | Columns pointing at stored files (orphan check skips them)|
+  | `expected_schema/0`          | No        | no   | Manifest of own tables for `phoenix_kit.repair` / doctor  |
+  | `header_widgets/0`           | No        | no   | Sticky LiveViews in the admin header, before the bell     |
+  | `profile_settings_tabs/0`    | No        | no   | Tabs in the signed-in user's settings strip               |
+  | `person_actions/2`           | No        | no   | Actions in the person drawer a mention chip opens         |
+  | `file_access_guard/2`        | No        | no   | Whether a stored file may be served to who asks           |
+  | `handoff_snapshot/1`         | No        | no   | State that follows a visitor to another of the domains    |
+  | `handoff_apply/2`            | No        | no   | Takes that state in on the domain the visitor lands on    |
+  | `sign_in_methods/0`          | No        | no   | Extra buttons on the log-in and registration pages        |
 
-  Two further integrations are **duck-typed** — plain functions another
-  package discovers at runtime, with no behaviour and no `@impl`:
-  `phoenix_kit_widgets/0` (dashboards) and `phoenix_kit_project_extensions/0`
-  (projects). Both are implemented below.
+  That is every callback of core 3.13.0, this module's floor. A callback a later
+  core adds is optional too; a module using one raises its floor to that release.
+
+  Further integrations are **duck-typed** — plain functions another package
+  (or core) discovers at runtime, with no behaviour, no `@impl` and no
+  dependency on that package: `phoenix_kit_widgets/0` (dashboards),
+  `phoenix_kit_project_extensions/0` (projects), `console_items/0` (what a
+  site shares with a PhoenixKit Console, read by the `phoenix_kit_console`
+  package's site side, `PhoenixKitConsole.Agent.Items`) and
+  `automation_nodes/0` (nodes offered to `phoenix_kit_automation`
+  workflows). All four are implemented below, and each does nothing on a
+  host without the package that reads it.
   """
 
   use PhoenixKit.Module
@@ -606,6 +624,209 @@ defmodule PhoenixKitHelloWorld do
         default_enabled: false
       }
     ]
+  end
+
+  # ── Reference console items (PhoenixKit Console) ─────────────────────────
+  #
+  # A linked site shares what its modules declare here with a PhoenixKit
+  # Console. The `phoenix_kit_console` package's site side
+  # (`PhoenixKitConsole.Agent.Items`) finds this function by name (a site
+  # without the package never calls it), and its moduledoc is the contract:
+  # kinds, `every`, `sensitivity`, `priority`, limits. Nothing is sent until
+  # the site admin switches an item on in Settings → Console.
+  #
+  # Only an enabled module's items are declared: when the module is switched
+  # off its items are withdrawn and the console deletes what it holds. So a
+  # status that answers "on/off" would only ever say "on". A status worth
+  # copying reports something that varies while the module is on (a missing
+  # credential, a queue that is behind): the `:status` item below says whether
+  # the module saw any demo activity in the last 24 hours, from one cheap
+  # existence query, in plain status words (no stored text in the title).
+  #
+  # Keys start with the module key and a dot (others are dropped). The
+  # console draws kinds, never module code, so no console needs this module
+  # installed. Titles are plain strings: the console shows them as sent.
+  # A collector runs on every due check-in with a 3 s limit (`timeout:` up to
+  # 15 s); one that raises sends that item as an error, never failing the
+  # check-in.
+  #
+  # Notices are not items: when your code sees something go wrong, it says so
+  # with `PhoenixKitConsole.notify/2` (see `send_demo_notice/2` below),
+  # and the console tells its owners and operators.
+  @doc false
+  def console_items do
+    [
+      %{
+        key: "hello_world.demo_activity",
+        kind: :status,
+        title: "Hello World demo activity",
+        description:
+          "Whether a demo event was logged from the Overview page in the last 24 hours",
+        every: :check_in,
+        sensitivity: :ops,
+        priority: :low,
+        collect: {__MODULE__, :console_status}
+      },
+      %{
+        key: "hello_world.demo_events_today",
+        kind: :stat,
+        title: "Hello World demo events today",
+        description: "Demo events logged from the Overview page since midnight UTC",
+        every: :hourly,
+        sensitivity: :ops,
+        unit: "events",
+        measure: :gauge,
+        priority: :low,
+        collect: {__MODULE__, :console_demo_events_today}
+      }
+    ]
+  end
+
+  @demo_notice_key "hello_world.demo"
+
+  @doc """
+  Sends the demo notice to the linked console (Overview page → Send demo
+  notification): a fake "Demo service signed everyone out" at `level`
+  (`:info`, `:warning` or `:critical`), the way a real module calls
+  `PhoenixKitConsole.notify/2` when it sees a problem. Logs it, and
+  returns what `notify/2` answered (`:ok`, or `{:error, reason}`: see its
+  doc). `opts` are the actor options (`PhoenixKitWeb.Actor.opts/1`).
+  """
+  def send_demo_notice(level, opts \\ []) when level in [:info, :warning, :critical] do
+    notice(:notify, [
+      @demo_notice_key,
+      [
+        level: level,
+        title: "Demo service signed everyone out",
+        message:
+          "A test from the Hello World Overview page: nothing is wrong. " <>
+            "A real module would say what happened and what to do."
+      ]
+    ])
+    |> logged("hello_world.demo_notice_sent", %{"level" => Atom.to_string(level)}, opts)
+  end
+
+  @doc """
+  Says the demo notice is over (`PhoenixKitConsole.resolve/2`), and
+  logs it.
+  """
+  def resolve_demo_notice(opts \\ []) do
+    notice(:resolve, [@demo_notice_key, [message: "The demo is over."]])
+    |> logged("hello_world.demo_notice_resolved", %{}, opts)
+  end
+
+  # The console's site side is read at runtime (`phoenix_kit_console` is no
+  # dependency of this module): tests give a fake one, and a site without
+  # the package answers `{:error, :console_not_installed}` rather than
+  # crashing the page.
+  defp notice(fun, args) do
+    agent = Application.get_env(:phoenix_kit_hello_world, :console_agent, PhoenixKitConsole)
+    apply(agent, fun, args)
+  rescue
+    UndefinedFunctionError -> {:error, :console_not_installed}
+  end
+
+  defp logged(:ok, action, metadata, opts) do
+    PhoenixKit.Activity.log(
+      module_key(),
+      action,
+      opts ++ [resource_type: "hello_world", metadata: metadata]
+    )
+
+    :ok
+  end
+
+  defp logged(other, _action, _metadata, _opts), do: other
+
+  @doc false
+  def console_status do
+    import Ecto.Query
+
+    since = DateTime.add(DateTime.utc_now(), -24, :hour)
+
+    recent? =
+      from(a in PhoenixKit.Activity.Entry,
+        where:
+          a.module == "hello_world" and a.action == "hello_world.demo_event" and
+            a.inserted_at >= ^since
+      )
+      |> PhoenixKit.RepoHelper.repo().exists?()
+
+    if recent?,
+      do: {:ok, "Demo activity in the last 24 hours"},
+      else: {:warning, "No demo activity in the last 24 hours"}
+  end
+
+  @doc false
+  def console_demo_events_today do
+    import Ecto.Query
+
+    midnight = DateTime.utc_now() |> DateTime.to_date() |> DateTime.new!(~T[00:00:00])
+
+    from(a in PhoenixKit.Activity.Entry,
+      where:
+        a.module == "hello_world" and a.action == "hello_world.demo_event" and
+          a.inserted_at >= ^midnight,
+      select: count()
+    )
+    |> PhoenixKit.RepoHelper.repo().one()
+  end
+
+  # ── Reference automation node (phoenix_kit_automation) ───────────────────
+  #
+  # Nodes a workflow in `phoenix_kit_automation` can use. Its Registry finds
+  # this function by name; its `PhoenixKitAutomation.Node` moduledoc is the
+  # contract (every field, the return values of `run`, triggers). Plain data,
+  # so this module does not depend on Automation.
+  #
+  # `run` gets the item that reached the node, the node's settings with their
+  # templates filled from the item, and a context map; `{:ok, result}` puts
+  # the result into the item under the node's output key.
+  @doc false
+  def automation_nodes do
+    [
+      %{
+        key: "hello_world.greet",
+        name: "Greet",
+        description: "Add a greeting to the item",
+        details:
+          "Builds a greeting from the Name setting (a template, so it can use the item's fields) " <>
+            "and puts it in the item. A copy-from example of a node.",
+        category: "Hello World",
+        icon: "hero-hand-raised",
+        kind: :action,
+        inputs: ["in"],
+        outputs: ["out"],
+        settings: [
+          %{key: "name", label: "Name", type: :template, default: "{{ name }}", required: true}
+        ],
+        run: {__MODULE__, :automation_greet},
+        timeout: 5_000,
+        max_attempts: 1,
+        output: :put,
+        sample: %{"greeting" => "Hello, Ada!"}
+      }
+    ]
+  end
+
+  # A setting that is exactly one placeholder (the default `{{ name }}`) keeps
+  # the item value's type, so `name` can arrive as a number, a map or a list:
+  # match on the type rather than calling `to_string/1` on whatever came.
+  @doc false
+  def automation_greet(_item, settings, _ctx) do
+    case Map.get(settings, "name") do
+      nil -> greet("")
+      name when is_binary(name) -> greet(name)
+      name when is_number(name) -> greet(to_string(name))
+      _other -> {:error, {:fatal, "Name must be text"}}
+    end
+  end
+
+  defp greet(name) do
+    case String.trim(name) do
+      "" -> {:error, {:fatal, "Name is empty"}}
+      name -> {:ok, %{"greeting" => "Hello, #{name}!"}}
+    end
   end
 
   @impl PhoenixKit.Module

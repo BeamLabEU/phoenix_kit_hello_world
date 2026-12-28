@@ -77,6 +77,41 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLiveTest do
       refute_activity_logged("hello.greeting")
     end
 
+    test "with notifications switched off the page says no notification arrived", %{
+      conn: conn,
+      user: user
+    } do
+      {:ok, _} = PhoenixKit.Settings.update_setting("notifications_enabled", "false")
+      {:ok, view, _html} = live(conn, @path)
+
+      render_click(view, "send_basic", %{})
+
+      assert_activity_logged("hello.greeting")
+      assert Notifications.count_unread(user.uuid) == 0
+      refute has_element?(view, "#flash-info")
+      assert has_element?(view, "#flash-warning", "no notification was created")
+    end
+
+    test "the custom display's link is rendered on its row", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+      render_click(view, "send_custom", %{})
+
+      assert has_element?(
+               view,
+               ~s|a[href="#{PhoenixKitHelloWorld.Paths.notifications()}"]|,
+               @custom_text
+             )
+    end
+
+    test "the bulk buttons ask first, saying they reach every notification", %{conn: conn} do
+      {:ok, view, _html} = live(conn, @path)
+
+      for event <- ~w(mark_all_seen dismiss_all) do
+        assert has_element?(view, ~s|button[phx-click="#{event}"][data-confirm*="ALL"]|),
+               "#{event} has no confirm"
+      end
+    end
+
     test "the send and bulk buttons disable themselves while the event is in flight", %{
       conn: conn
     } do
@@ -124,6 +159,23 @@ defmodule PhoenixKitHelloWorld.Web.NotificationsLiveTest do
 
       refute has_element?(view, selector)
       assert length(Notifications.recent_for_user(user.uuid, 5)) == 1
+    end
+
+    test "a per-row payload that is not a notification uuid is ignored", %{
+      view: view,
+      user: user
+    } do
+      for {event, params} <- [
+            {"mark_seen", %{"uuid" => "abc"}},
+            {"mark_seen", %{}},
+            {"dismiss", %{"uuid" => 123}},
+            {"dismiss", %{"uuid" => ["x"]}}
+          ] do
+        render_click(view, event, params)
+      end
+
+      assert unread_badge(view) =~ "2 unread"
+      assert length(Notifications.recent_for_user(user.uuid, 5)) == 2
     end
 
     test "Mark all seen clears the unread count but keeps the rows", %{view: view, user: user} do

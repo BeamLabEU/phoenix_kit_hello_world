@@ -832,6 +832,20 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLiveTest do
       assert_patch(view, @path <> "?date=2021-06-01")
       assert has_element?(view, "#demo-date-current", "Showing 2021-06-01")
     end
+
+    # A page left open across midnight UTC: the mount-time "today" is now
+    # yesterday. Picking or patching to the new day must not clamp back.
+    test "a page open across midnight still reaches the new day", %{view: view} do
+      today = Date.utc_today()
+
+      :sys.replace_state(view.pid, fn %{socket: socket} = state ->
+        %{state | socket: Phoenix.Component.assign(socket, :today, Date.add(today, -1))}
+      end)
+
+      render_click(view, "date_nav_pick", %{"date" => Date.to_iso8601(today)})
+      assert_patch(view, @path <> "?date=#{today}")
+      assert has_element?(view, "#demo-date-current", "Showing #{today}")
+    end
   end
 
   describe "admin_page_header section" do
@@ -1030,6 +1044,15 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLiveTest do
       |> render_change()
 
       assert has_element?(view, ~s|#demo-profile-form button[type="submit"][disabled]|)
+    end
+
+    test "a blank name pushed past the disabled button keeps the last save", %{view: view} do
+      render_submit(view, "save_profile", %{"profile" => %{"display_name" => "   "}})
+      refute has_element?(view, "#demo-profile-saved")
+
+      render_submit(view, "save_profile", %{"profile" => %{"display_name" => "Grace"}})
+      render_submit(view, "save_profile", %{"profile" => %{"display_name" => " "}})
+      assert has_element?(view, "#demo-profile-saved", "Saved display name: Grace")
     end
 
     test "a profile payload whose name is not text changes nothing", %{view: view} do
