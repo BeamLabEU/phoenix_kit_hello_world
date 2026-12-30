@@ -55,6 +55,7 @@
 #
 #   use Ecto.Migration
 #
+#   alias PhoenixKit.Migrations.ModuleChain
 #   alias PhoenixKit.Migrations.Postgres.Helpers
 #
 #   @initial_version 1
@@ -67,6 +68,14 @@
 #   # for every version you ever ship, so Core skips the delta and prints a
 #   # SUCCESS line while doing nothing.
 #   @version_table "phoenix_kit_my_module_items"
+#
+#   # How core's `ModuleChain` reads that marker: a bare number (no
+#   # `marker_prefix:`), and a table that exists without a readable marker
+#   # (no comment yet, or someone else's prose: core's own V43 puts a human
+#   # description on phoenix_kit_consent_logs) is at V1. An adopted table
+#   # that core created needs a namespaced marker instead, e.g.
+#   # `marker_prefix: "pkl_schema:"`, so a foreign comment can't pass for one.
+#   @marker [unmarked_version: @initial_version]
 #
 #   @doc "The version this code expects the schema to be at."
 #   def current_version, do: @current_version
@@ -119,10 +128,8 @@
 #   # Migration context — reads through the `Ecto.Migration` repo() helper.
 #   # No rescue: inside a migration, a version you cannot read must abort the
 #   # transaction, never be guessed at.
-#   def migrated_version(opts \\ []) do
-#     opts = with_defaults(opts, @initial_version)
-#     read_version(repo(), opts.prefix)
-#   end
+#   def migrated_version(opts \\ []),
+#     do: ModuleChain.migrated_version(@version_table, opts, @marker)
 #
 #   # Runtime context — this is the one `mix phoenix_kit.update` calls, from
 #   # a Mix task with no migrator running, so it goes through PhoenixKit's
@@ -136,10 +143,13 @@
 #   # rollback. Core catches a raising (or exiting) coordinator and reports
 #   # the module as unreadable in `mix phoenix_kit.status`, writing no
 #   # migration for it, so raising is the safe answer.
-#   def migrated_version_runtime(opts \\ []) do
-#     opts = with_defaults(opts, @initial_version)
-#     read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-#   end
+#   #
+#   # Don't write this reader yourself: core's `ModuleChain` is the one copy.
+#   # It reads `pg_catalog`, not `information_schema` (which lists only the
+#   # tables the current role holds a privilege on, so a role without one
+#   # reads an installed schema as 0), and it raises on a failed read.
+#   def migrated_version_runtime(opts \\ []),
+#     do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 #
 #   # ── v1 ──────────────────────────────────────────────────────────────
 #
@@ -199,7 +209,7 @@
 #   defp record_version(_opts, 0), do: :ok
 #
 #   defp record_version(%{prefix: prefix}, version) do
-#     execute("COMMENT ON TABLE #{Helpers.qualify_table(@version_table, prefix)} IS '#{version}'")
+#     execute(ModuleChain.version_comment(@version_table, version, [prefix: prefix] ++ @marker))
 #   end
 #
 #   defp with_defaults(opts, version) do
@@ -214,63 +224,6 @@
 #     |> Map.put(:prefix, prefix)
 #     |> Map.put_new(:version, version)
 #   end
-#
-#   # Reads use bound parameters, so the prefix never reaches the query text
-#   # even if validation is loosened later. (Core interpolates an escaped
-#   # prefix here for historical reasons; parameters are strictly better.)
-#   defp read_version(repo, prefix) do
-#     if table_exists?(repo, prefix) do
-#       repo |> table_comment(prefix) |> parse_version()
-#     else
-#       0
-#     end
-#   end
-#
-#   defp table_exists?(repo, prefix) do
-#     query = """
-#     SELECT EXISTS (
-#       SELECT FROM information_schema.tables
-#       WHERE table_name = $1 AND table_schema = $2
-#     )
-#     """
-#
-#     case repo.query(query, [@version_table, prefix], log: false) do
-#       {:ok, %{rows: [[exists?]]}} -> exists?
-#       {:error, error} -> raise error
-#     end
-#   end
-#
-#   defp table_comment(repo, prefix) do
-#     query = """
-#     SELECT pg_catalog.obj_description(c.oid, 'pg_class')
-#     FROM pg_class c
-#     JOIN pg_namespace n ON n.oid = c.relnamespace
-#     WHERE c.relname = $1 AND n.nspname = $2
-#     """
-#
-#     case repo.query(query, [@version_table, prefix], log: false) do
-#       {:ok, %{rows: [[comment]]}} -> comment
-#       {:ok, %{rows: []}} -> nil
-#       {:error, error} -> raise error
-#     end
-#   end
-#
-#   # A numeric comment is the marker. Anything else on a table that exists
-#   # means V1: either no comment (a table this coordinator created before it
-#   # recorded one) or someone else's prose. Core's own V43, for instance,
-#   # creates phoenix_kit_consent_logs with a human description in that slot.
-#   #
-#   # `Integer.parse/1`, not `String.to_integer/1`: the latter RAISES on
-#   # prose, and that raise would make the module unreadable for good on a
-#   # populated table.
-#   defp parse_version(comment) when is_binary(comment) do
-#     case Integer.parse(String.trim(comment)) do
-#       {version, ""} -> version
-#       _ -> @initial_version
-#     end
-#   end
-#
-#   defp parse_version(_), do: @initial_version
 # end
 #
 # Notes for real modules:
@@ -423,7 +376,9 @@
 #   for years and may carry someone's prose comment already — namespace
 #   your marker (`pkl_schema:1`, `dcr_schema:1`, `pkp_schema:14`) so your
 #   reader can tell its own marker from a foreign comment, and treat any
-#   foreign comment as version 0, never crash on it.
+#   foreign comment as version 0, never crash on it. With `ModuleChain`
+#   that is `@marker [marker_prefix: "pkl_schema:"]` (the default
+#   `unmarked_version: 0` reads a foreign comment as 0).
 #
 #   `mix phoenix_kit_hello_world.audit_migrations` accepts both a bare
 #   number and a `<namespace>:<number>` marker, so a namespaced marker

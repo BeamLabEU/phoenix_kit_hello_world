@@ -4,6 +4,8 @@ defmodule PhoenixKitHelloWorld.MigrationTemplateTest do
   and its copy in the README) is what module authors copy. Its runtime version reader must
   raise on a failed read, never answer 0: a 0 for a populated table makes
   `mix phoenix_kit.update` write a V00→V01 migration whose `down` drops that table.
+  Both copies read through core's `PhoenixKit.Migrations.ModuleChain`, which reads
+  `pg_catalog` and raises on a failed read, rather than carrying their own reader.
   """
   use ExUnit.Case, async: true
 
@@ -20,6 +22,15 @@ defmodule PhoenixKitHelloWorld.MigrationTemplateTest do
 
       refute body =~ "rescue", "the runtime reader rescues:\n" <> body
       refute body =~ ~r/->\s*0\b/
+    end
+
+    test "#{path}: both readers go through core's ModuleChain, not information_schema" do
+      source = File.read!(unquote(path))
+
+      assert source =~ "ModuleChain.migrated_version_runtime(@version_table, opts, @marker)"
+      assert source =~ "ModuleChain.migrated_version(@version_table, opts, @marker)"
+      assert source =~ "ModuleChain.version_comment(@version_table, version"
+      refute source =~ "information_schema.tables"
     end
   end
 end
