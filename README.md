@@ -1977,12 +1977,15 @@ defmodule MyModule.Migrations do
 
   use Ecto.Migration
 
+  alias PhoenixKit.Migrations.ModuleChain
   alias PhoenixKit.Migrations.Postgres.Helpers
 
   @initial_version 1
   @current_version 1
   @default_prefix "public"
   @version_table "phoenix_kit_my_module_items"
+  # A bare-number marker; a table without a readable one is at V1.
+  @marker [unmarked_version: @initial_version]
 
   @doc "The version this code expects the schema to be at."
   def current_version, do: @current_version
@@ -2032,10 +2035,8 @@ defmodule MyModule.Migrations do
   # Migration context — reads through the `Ecto.Migration` repo() helper. No
   # rescue: inside a migration, a version you cannot read must abort the
   # transaction, never be guessed at.
-  def migrated_version(opts \\ []) do
-    opts = with_defaults(opts, @initial_version)
-    read_version(repo(), opts.prefix)
-  end
+  def migrated_version(opts \\ []),
+    do: ModuleChain.migrated_version(@version_table, opts, @marker)
 
   # Runtime context — this is the one `mix phoenix_kit.update` calls, from
   # a Mix task with no migrator running, so it goes through PhoenixKit's
@@ -2047,11 +2048,12 @@ defmodule MyModule.Migrations do
   # V00→V01 migration whose `down` (version 0) drops the populated table on
   # rollback. Core catches a raising (or exiting) coordinator and reports
   # the module as unreadable in `mix phoenix_kit.status`, writing no
-  # migration for it, so raising is the safe answer.
-  def migrated_version_runtime(opts \\ []) do
-    opts = with_defaults(opts, @initial_version)
-    read_version(PhoenixKit.RepoHelper.repo(), opts.prefix)
-  end
+  # migration for it, so raising is the safe answer. Core's `ModuleChain`
+  # is the one reader: it reads `pg_catalog` (not `information_schema`,
+  # which hides tables the role holds no privilege on) and raises on a
+  # failed read.
+  def migrated_version_runtime(opts \\ []),
+    do: ModuleChain.migrated_version_runtime(@version_table, opts, @marker)
 
   # ── v1 ──────────────────────────────────────────────────────────────────
 
@@ -2108,7 +2110,7 @@ defmodule MyModule.Migrations do
   defp record_version(_opts, 0), do: :ok
 
   defp record_version(%{prefix: prefix}, version) do
-    execute("COMMENT ON TABLE #{Helpers.qualify_table(@version_table, prefix)} IS '#{version}'")
+    execute(ModuleChain.version_comment(@version_table, version, [prefix: prefix] ++ @marker))
   end
 
   defp with_defaults(opts, version) do
@@ -2123,58 +2125,6 @@ defmodule MyModule.Migrations do
     |> Map.put(:prefix, prefix)
     |> Map.put_new(:version, version)
   end
-
-  # Reads use bound parameters, so the prefix never reaches the query text.
-  defp read_version(repo, prefix) do
-    if table_exists?(repo, prefix) do
-      repo |> table_comment(prefix) |> parse_version()
-    else
-      0
-    end
-  end
-
-  defp table_exists?(repo, prefix) do
-    query = """
-    SELECT EXISTS (
-      SELECT FROM information_schema.tables
-      WHERE table_name = $1 AND table_schema = $2
-    )
-    """
-
-    case repo.query(query, [@version_table, prefix], log: false) do
-      {:ok, %{rows: [[exists?]]}} -> exists?
-      {:error, error} -> raise error
-    end
-  end
-
-  defp table_comment(repo, prefix) do
-    query = """
-    SELECT pg_catalog.obj_description(c.oid, 'pg_class')
-    FROM pg_class c
-    JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE c.relname = $1 AND n.nspname = $2
-    """
-
-    case repo.query(query, [@version_table, prefix], log: false) do
-      {:ok, %{rows: [[comment]]}} -> comment
-      {:ok, %{rows: []}} -> nil
-      {:error, error} -> raise error
-    end
-  end
-
-  # A numeric comment is the marker. Anything else on a table that exists means
-  # V1 — either no comment yet, or someone else's prose. `Integer.parse/1` and
-  # not `String.to_integer/1`: the latter RAISES on prose, and that raise lands
-  # in the version read, failing every `mix phoenix_kit.update` for a
-  # populated table.
-  defp parse_version(comment) when is_binary(comment) do
-    case Integer.parse(String.trim(comment)) do
-      {version, ""} -> version
-      _ -> @initial_version
-    end
-  end
-
-  defp parse_version(_), do: @initial_version
 end
 ```
 

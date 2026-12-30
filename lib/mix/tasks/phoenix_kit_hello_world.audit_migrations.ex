@@ -299,32 +299,21 @@ defmodule Mix.Tasks.PhoenixKitHelloWorld.AuditMigrations do
     end
   end
 
+  # One `pg_catalog` query, as core's `PhoenixKit.Migrations.ModuleChain` reads
+  # the marker: no row means the table is absent, a row carries the comment (or
+  # NULL). `information_schema.tables` lists only the tables the current role
+  # holds a privilege on, so it would report an installed table as missing.
   defp read_comment(table, prefix) do
-    repo = PhoenixKit.RepoHelper.repo()
-
-    exists_query = """
-    SELECT EXISTS (
-      SELECT FROM information_schema.tables
-      WHERE table_name = $1 AND table_schema = $2
-    )
+    query = """
+    SELECT pg_catalog.obj_description(c.oid, 'pg_class')
+    FROM pg_catalog.pg_class c
+    JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+    WHERE c.relname = $1 AND n.nspname = $2 AND c.relkind IN ('r', 'p')
     """
 
-    case repo.query!(exists_query, [table, prefix], log: false).rows do
-      [[false]] ->
-        :no_table
-
-      [[true]] ->
-        comment_query = """
-        SELECT pg_catalog.obj_description(c.oid, 'pg_class')
-        FROM pg_class c
-        JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE c.relname = $1 AND n.nspname = $2
-        """
-
-        case repo.query!(comment_query, [table, prefix], log: false).rows do
-          [[comment]] -> comment
-          [] -> nil
-        end
+    case PhoenixKit.RepoHelper.repo().query!(query, [table, prefix], log: false).rows do
+      [] -> :no_table
+      [[comment]] -> comment
     end
   end
 
