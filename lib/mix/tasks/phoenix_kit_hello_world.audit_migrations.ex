@@ -303,7 +303,8 @@ defmodule Mix.Tasks.PhoenixKitHelloWorld.AuditMigrations do
   # the marker: no row means the table is absent, a row carries the comment (or
   # NULL). `information_schema.tables` lists only the tables the current role
   # holds a privilege on, so it would report an installed table as missing.
-  defp read_comment(table, prefix) do
+  @doc false
+  def read_comment(table, prefix) do
     query = """
     SELECT pg_catalog.obj_description(c.oid, 'pg_class')
     FROM pg_catalog.pg_class c

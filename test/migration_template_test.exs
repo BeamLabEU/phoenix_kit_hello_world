@@ -18,7 +18,10 @@ defmodule PhoenixKitHelloWorld.MigrationTemplateTest do
         |> Enum.map_join("\n", &String.replace(&1, ~r/^#   ?/, ""))
 
       [_, after_head] = String.split(source, "def migrated_version_runtime(opts", parts: 2)
-      [body | _] = String.split(after_head, ~r/\n\s*end\n/, parts: 2)
+      # The reader is a one-line `do:`, so it ends at the next blank line.
+      [body | _] = String.split(after_head, ~r/\n#?\n/, parts: 2)
+
+      assert body =~ "ModuleChain.migrated_version_runtime("
 
       refute body =~ "rescue", "the runtime reader rescues:\n" <> body
       refute body =~ ~r/->\s*0\b/
@@ -31,6 +34,31 @@ defmodule PhoenixKitHelloWorld.MigrationTemplateTest do
       assert source =~ "ModuleChain.migrated_version(@version_table, opts, @marker)"
       assert source =~ "ModuleChain.version_comment(@version_table, version"
       refute source =~ "information_schema.tables"
+    end
+  end
+
+  # The template is comments, so the compiler never checks the core API it calls.
+  # While the core floor has no `ModuleChain`, every copy says which core it needs;
+  # once the floor has it, the functions must exist and the note must go. A local
+  # core (`PHOENIX_KIT_PATH`) may be newer than the floor, so the note may stay.
+  @module_chain PhoenixKit.Migrations.ModuleChain
+  @needs_newer_core ~r/needs a core\s+(# )?newer than 3\.14\.1/
+
+  test "the template says it needs a newer core exactly while the floor lacks ModuleChain" do
+    noted? = fn path -> File.read!(path) =~ @needs_newer_core end
+    paths = ["lib/phoenix_kit_hello_world/migrations.ex", "README.md", "AGENTS.md"]
+
+    if Code.ensure_loaded?(@module_chain) do
+      for {name, arity} <- [migrated_version: 3, migrated_version_runtime: 3, version_comment: 3] do
+        assert function_exported?(@module_chain, name, arity)
+      end
+
+      if is_nil(System.get_env("PHOENIX_KIT_PATH")) do
+        assert Enum.filter(paths, noted?) == [],
+               "the core floor has ModuleChain now: remove the \"needs a core newer than\" note"
+      end
+    else
+      assert Enum.reject(paths, noted?) == []
     end
   end
 end

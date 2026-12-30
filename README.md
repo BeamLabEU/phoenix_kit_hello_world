@@ -1971,6 +1971,10 @@ The shape below is the skeleton of the template at
 `lib/phoenix_kit_hello_world/migrations.ex` — read that file for the fully
 commented version.
 
+`PhoenixKit.Migrations.ModuleChain` needs a core newer than 3.14.1. Set your
+module's `phoenix_kit` floor to the first release that has it: on an older core
+the version read raises, and `mix phoenix_kit.update` never creates your table.
+
 ```elixir
 defmodule MyModule.Migrations do
   @moduledoc "Versioned migration coordinator for `my_module`."
@@ -2287,7 +2291,9 @@ both ways in a scratch schema and lists every difference (core's
 - **Phase 0 — V1 adopts, changes nothing.** `CREATE TABLE IF NOT EXISTS`
   shape-identical to core's baseline with core's exact object names, then a
   **namespaced** marker stamp (`pkl_schema:1` — an adopted table may carry a
-  foreign comment, and your reader must treat prose as version 0). Build the
+  foreign comment, and your reader must treat prose as version 0: with
+  `ModuleChain` that is `@marker [marker_prefix: "pkl_schema:"]`, without the
+  template's `unmarked_version:`). Build the
   DDL from your schema module's single shape authority, expose the statements
   as data, and test-pin them: widths, core's names, idempotence guards, and —
   for data-bearing tables — no `DROP`/`TRUNCATE`/`DELETE` in either
