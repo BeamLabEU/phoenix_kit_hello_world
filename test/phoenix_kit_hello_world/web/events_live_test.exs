@@ -108,7 +108,12 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
 
       assert has_element?(view, "#entry-#{mine.uuid}", "hello_world.demo_event")
       assert has_element?(view, "#entry-#{mine.uuid}", "source: showcase_button")
-      assert has_element?(view, "#entry-#{mine.uuid} .badge-accent")
+
+      assert has_element?(
+               view,
+               "#entry-#{mine.uuid} .#{PhoenixKit.Activity.action_badge_color(mine.action)}"
+             )
+
       assert has_element?(view, "#entry-#{mine.uuid}", "System")
       assert has_element?(view, "#entry-#{mine.uuid}", "just now")
 

@@ -37,7 +37,10 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
   import PhoenixKitWeb.Components.Core.Pagination, only: [load_more: 1]
   import PhoenixKitWeb.Components.Core.Select, only: [select: 1]
 
+  alias PhoenixKit.Activity
+  alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Routes
+  alias PhoenixKit.Utils.Values
   alias PhoenixKitHelloWorld.Paths
   alias PhoenixKitWeb.Components.Core.ActivityList
 
@@ -145,7 +148,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
   # The URL is client input: an action outside the module's vocabulary is
   # treated as no filter rather than passed to the query.
   defp apply_params(socket, params) do
-    action = blank_to_nil(params["action"])
+    action = Values.blank_to_nil(params["action"])
     assign(socket, :filter_action, if(action in @action_types, do: action))
   end
 
@@ -198,64 +201,13 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
         else: socket
   end
 
-  defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(val), do: val
-
   defp maybe_put(map, _key, ""), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
-
-  @action_color_keywords [
-    {"created", "badge-success"},
-    {"restored", "badge-info"},
-    {"deleted", "badge-error"},
-    {"trashed", "badge-error"},
-    {"updated", "badge-warning"},
-    {"changed", "badge-warning"},
-    {"moved", "badge-info"},
-    {"demo", "badge-accent"}
-  ]
-
-  defp action_badge_color(action) do
-    Enum.find_value(@action_color_keywords, "badge-ghost", fn {keyword, color} ->
-      if String.contains?(action, keyword), do: color
-    end)
-  end
-
-  defp mode_badge_class(mode) do
-    case mode do
-      "manual" -> "badge-warning"
-      "auto" -> "badge-info"
-      "cron" -> "badge-secondary"
-      _ -> "badge-ghost"
-    end
-  end
 
   # Core's own one-line summary, the one `/admin/activity` shows: what changed
   # first ("Text Hello → Hi"), else the metadata's keys. Interpolating a value
   # here by hand crashes on a map — a `"changes"` diff is one.
   defp summarize_metadata(meta), do: ActivityList.summarize_details(meta)
-
-  defp format_time_ago(datetime) do
-    diff = DateTime.diff(DateTime.utc_now(), datetime, :second)
-
-    cond do
-      diff < 60 ->
-        gettext("just now")
-
-      diff < 3600 ->
-        gettext("%{count}m ago", count: div(diff, 60))
-
-      diff < 86_400 ->
-        gettext("%{count}h ago", count: div(diff, 3600))
-
-      diff < 604_800 ->
-        gettext("%{count}d ago", count: div(diff, 86_400))
-
-      true ->
-        Calendar.strftime(datetime, "%b %d, %Y")
-    end
-  end
 
   # ── Render ───────────────────────────────────────────────────────
 
@@ -303,7 +255,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
           <div class="card-body flex-row items-center gap-3 py-2 px-4">
             <%!-- Action badge --%>
             <div class="min-w-[180px]">
-              <span class={"badge badge-sm #{action_badge_color(entry.action)}"}>
+              <span class={"badge badge-sm #{Activity.action_badge_color(entry.action)}"}>
                 {entry.action}
               </span>
             </div>
@@ -311,7 +263,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
             <%!-- Mode --%>
             <div class="min-w-[60px]">
               <%= if entry.mode do %>
-                <span class={"badge badge-xs #{mode_badge_class(entry.mode)}"}>
+                <span class={"badge badge-xs #{Activity.mode_badge_color(entry.mode)}"}>
                   {entry.mode}
                 </span>
               <% end %>
@@ -341,7 +293,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
 
             <%!-- Time --%>
             <div class="text-xs text-base-content/50 min-w-[70px] text-right">
-              {format_time_ago(entry.inserted_at)}
+              {UtilsDate.ago(entry.inserted_at)}
             </div>
 
             <%!-- Detail link --%>
