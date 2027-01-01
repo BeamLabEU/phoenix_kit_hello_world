@@ -1,3 +1,37 @@
+## 0.6.0 - 2027-01-01
+
+### Changed
+
+- **⚠️ Requires `phoenix_kit >= 3.15.0 and < 4.0.0`** (was `>= 3.5.0`), the
+  first core with `PhoenixKit.Migrations.ModuleChain`, which the template calls.
+- **The migration template reads its version through core's `ModuleChain`** (#47)
+  instead of a copy of the reader. Modules cloned from an older template should
+  do the same: that reader answered 0 when it could not read, and
+  `mix phoenix_kit.update` then writes a migration whose rollback drops the
+  tables. The marker format is unchanged.
+- `mix phoenix_kit_hello_world.audit_migrations` reads the marker from
+  `pg_catalog`, so a table the role has no privilege on is no longer missed (#47).
+- The demo pages use core's badge colours, live times, sort parameters and value
+  helpers (#48). The draggable list can be moved by keyboard and held on touch.
+
+### Added
+
+- **Reference `console_items/0`** (a status and an hourly figure for a linked
+  site's console) **and `automation_nodes/0`** (the `hello_world.greet` action),
+  and a demo notice on the Overview's console card (#46).
+
+### Removed
+
+- `Web.CSP`, a wrapper around `PhoenixKitWeb.CSP`. Call core's module directly.
+
+### Fixed
+
+- Notifications demo: bulk actions ask first, a send core did not deliver warns,
+  and the custom link renders.
+- Events demo: no "No events" before a read or after a failed one, and a
+  malformed filter is ignored.
+- A blank Greeting falls back to "Hello" on the project tab and the widget.
+
 ## 0.5.0 - 2026-12-05
 
 ### Changed
