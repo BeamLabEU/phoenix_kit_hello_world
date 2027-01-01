@@ -96,9 +96,11 @@ defmodule PhoenixKitHelloWorld.MixProject do
   defp deps do
     [
       # PhoenixKit provides the Module behaviour and Settings API.
-      # Floor 3.14.1 (the ecosystem-wide minimum), ceiling open through every
+      # Floor 3.15.0, ceiling open through every
       # core 3.x (see test/core_pin_conformance_test.exs).
-      pk_dep(:phoenix_kit, ">= 3.14.1 and < 4.0.0"),
+      # 3.15.0 is the first core with `PhoenixKit.Migrations.ModuleChain`, the shared
+      # migration-version reader `PhoenixKit<Module>.Migrations` goes through.
+      pk_dep(:phoenix_kit, ">= 3.15.0 and < 4.0.0"),
       # Build MDEx's Rust NIF from source on OTP versions it ships no
       # compatible precompiled NIF for — same escape hatch core's mix.exs
       # carries: MDEx's force_build requires rustler itself, not just
