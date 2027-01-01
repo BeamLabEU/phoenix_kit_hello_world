@@ -1971,10 +1971,6 @@ The shape below is the skeleton of the template at
 `lib/phoenix_kit_hello_world/migrations.ex` — read that file for the fully
 commented version.
 
-`PhoenixKit.Migrations.ModuleChain` needs a core newer than 3.14.1. Set your
-module's `phoenix_kit` floor to the first release that has it: on an older core
-the version read raises, and `mix phoenix_kit.update` never creates your table.
-
 ```elixir
 defmodule MyModule.Migrations do
   @moduledoc "Versioned migration coordinator for `my_module`."

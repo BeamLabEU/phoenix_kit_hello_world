@@ -43,13 +43,6 @@
 # checks a live host's modules against the rules below. Run it before
 # believing your coordinator works.
 #
-# ## Core version
-#
-# The template calls `PhoenixKit.Migrations.ModuleChain`, which needs a core
-# newer than 3.14.1. Set your module's `phoenix_kit` floor to the first
-# release that has it: on an older core the version read raises, and
-# `mix phoenix_kit.update` never creates your table.
-#
 # defmodule MyModule.Migrations do
 #   @moduledoc """
 #   Versioned migration coordinator for `my_module`.

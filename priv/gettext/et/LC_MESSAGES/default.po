@@ -23,21 +23,6 @@ msgstr[1] "%{count} isikut"
 msgid "%{count} unread"
 msgstr "Lugemata: %{count}"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:253
-#, elixir-autogen, elixir-format
-msgid "%{count}d ago"
-msgstr "%{count} p tagasi"
-
-#: lib/phoenix_kit_hello_world/web/events_live.ex:250
-#, elixir-autogen, elixir-format
-msgid "%{count}h ago"
-msgstr "%{count} t tagasi"
-
-#: lib/phoenix_kit_hello_world/web/events_live.ex:247
-#, elixir-autogen, elixir-format
-msgid "%{count}m ago"
-msgstr "%{count} min tagasi"
-
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1309
 #, elixir-autogen, elixir-format
 msgid "3 new"
@@ -94,7 +79,7 @@ msgstr "Aktsent"
 msgid "Accept a reorder only when the ids are exactly a permutation of the ones you rendered. The drag behaviour comes from a core hook."
 msgstr "Võta ümberjärjestus vastu ainult siis, kui id-d on täpselt sinu renderdatud id-de permutatsioon. Lohistamine tuleb tuuma hook'ist."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:278
+#: lib/phoenix_kit_hello_world/web/events_live.ex:230
 #, elixir-autogen, elixir-format
 msgid "Action"
 msgstr "Tegevus"
@@ -155,7 +140,7 @@ msgstr "Vanusemärgid:"
 msgid "Alerts"
 msgstr "Teated"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:281
+#: lib/phoenix_kit_hello_world/web/events_live.ex:233
 #, elixir-autogen, elixir-format
 msgid "All Actions"
 msgstr "Kõik tegevused"
@@ -260,7 +245,7 @@ msgid "Choose one"
 msgstr "Vali üks"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:2355
-#: lib/phoenix_kit_hello_world/web/events_live.ex:287
+#: lib/phoenix_kit_hello_world/web/events_live.ex:239
 #, elixir-autogen, elixir-format
 msgid "Clear"
 msgstr "Tühjenda"
@@ -452,7 +437,7 @@ msgid "Event logged — check the Events tab!"
 msgstr "Sündmus logitud — vaata vahekaarti Sündmused!"
 
 #: lib/phoenix_kit_hello_world.ex:394
-#: lib/phoenix_kit_hello_world/web/events_live.ex:65
+#: lib/phoenix_kit_hello_world/web/events_live.ex:68
 #, elixir-autogen, elixir-format
 msgid "Events"
 msgstr "Sündmused"
@@ -462,7 +447,7 @@ msgstr "Sündmused"
 msgid "Events feed"
 msgstr "Sündmuste voog"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:69
+#: lib/phoenix_kit_hello_world/web/events_live.ex:72
 #, elixir-autogen, elixir-format
 msgid "Events logged by the Hello World module. Click the \"Log demo event\" button on the Overview page to add entries."
 msgstr "Hello Worldi mooduli logitud sündmused. Kirjete lisamiseks klõpsa ülevaatelehel nuppu „Logi näidissündmus“."
@@ -548,7 +533,7 @@ msgstr "Rühmitatult:"
 msgid "Guest"
 msgstr "Külaline"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:369
+#: lib/phoenix_kit_hello_world/web/events_live.ex:321
 #, elixir-autogen, elixir-format
 msgid "Head back to the Overview page and click \"Log demo event\"."
 msgstr "Mine tagasi ülevaatelehele ja klõpsa „Logi näidissündmus“."
@@ -566,7 +551,7 @@ msgstr "Tere"
 
 #: lib/phoenix_kit_hello_world.ex:392
 #: lib/phoenix_kit_hello_world/web/components_live.ex:155
-#: lib/phoenix_kit_hello_world/web/events_live.ex:66
+#: lib/phoenix_kit_hello_world/web/events_live.ex:69
 #: lib/phoenix_kit_hello_world/web/hello_live.ex:100
 #: lib/phoenix_kit_hello_world/web/notifications_live.ex:69
 #, elixir-autogen, elixir-format
@@ -798,12 +783,12 @@ msgstr "Järgmised sammud"
 msgid "Nice — you did the thing."
 msgstr "Tubli — see õnnestus."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:374
+#: lib/phoenix_kit_hello_world/web/events_live.ex:326
 #, elixir-autogen, elixir-format
 msgid "No events match this filter."
 msgstr "Selle filtriga ei leitud ühtegi sündmust."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:368
+#: lib/phoenix_kit_hello_world/web/events_live.ex:320
 #, elixir-autogen, elixir-format
 msgid "No events recorded yet"
 msgstr "Sündmusi pole veel logitud"
@@ -1275,7 +1260,7 @@ msgstr "Õnnestumine"
 msgid "Summary cards showing a metric with an icon and label."
 msgstr "Kokkuvõttekaardid, mis näitavad mõõdikut koos ikooni ja sildiga."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:338
+#: lib/phoenix_kit_hello_world/web/events_live.ex:290
 #, elixir-autogen, elixir-format
 msgid "System"
 msgstr "Süsteem"
@@ -1463,7 +1448,7 @@ msgstr "Versioon"
 msgid "View"
 msgstr "Vaata"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:351
+#: lib/phoenix_kit_hello_world/web/events_live.ex:303
 #, elixir-autogen, elixir-format
 msgid "View details"
 msgstr "Vaata üksikasju"
@@ -1585,7 +1570,7 @@ msgstr "daisyUI vormielemendid — tekstiväli, tekstiala, valik, märkeruut."
 msgid "daisyUI's collapse, and core's accordion — a native details element that keeps the state the user left it in."
 msgstr "daisyUI collapse ja tuuma accordion — brauseri enda details-element, mis jätab alles oleku, millesse kasutaja selle jättis."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:385
+#: lib/phoenix_kit_hello_world/web/events_live.ex:337
 #, elixir-autogen, elixir-format
 msgid "events"
 msgstr "sündmust"
@@ -1594,11 +1579,6 @@ msgstr "sündmust"
 #, elixir-autogen, elixir-format
 msgid "featured — the first-run state of a whole page:"
 msgstr "featured — terve lehe olek esmakordsel kasutamisel:"
-
-#: lib/phoenix_kit_hello_world/web/events_live.ex:244
-#, elixir-autogen, elixir-format
-msgid "just now"
-msgstr "just praegu"
 
 #: lib/phoenix_kit_hello_world/web/components_live.ex:1321
 #, elixir-autogen, elixir-format
@@ -1635,7 +1615,7 @@ msgstr "assign'i %{assign} kaudu"
 msgid "world"
 msgstr "maailm"
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:291
+#: lib/phoenix_kit_hello_world/web/events_live.ex:243
 #, elixir-autogen, elixir-format
 msgid "%{count} event"
 msgid_plural "%{count} events"
@@ -2192,7 +2172,7 @@ msgstr "Toon"
 msgid "You do not have permission to edit the greeting."
 msgstr "Sul ei ole õigust tervitust muuta."
 
-#: lib/phoenix_kit_hello_world/web/events_live.ex:361
+#: lib/phoenix_kit_hello_world/web/events_live.ex:313
 #, elixir-autogen, elixir-format
 msgid "Could not load events. Check the server logs and reload the page."
 msgstr "Sündmusi ei õnnestunud laadida. Vaata serveri logisid ja laadi leht uuesti."
