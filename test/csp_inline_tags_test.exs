@@ -64,7 +64,7 @@ defmodule PhoenixKitHelloWorld.CSPInlineTagsTest do
     end
   end
 
-  # Core's `PhoenixKitWeb.CSP` is at the core floor (it shipped in 3.10.0; the floor is 3.14.1),
+  # Core's `PhoenixKitWeb.CSP` is at the core floor (it shipped in 3.10.0; the floor is 3.15.0),
   # so it is called directly. Feature-detecting it would be a shim for a core the pin already
   # excludes, and its fallback would never run.
   test "PhoenixKitWeb.CSP is called directly, never feature-detected" do

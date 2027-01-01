@@ -340,7 +340,7 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLiveTest do
     end
 
     test "a sort field outside the whitelist changes nothing", %{view: view} do
-      for by <- ["id", "__struct__", "", "name; drop"] do
+      for by <- ["id", "__struct__", "", "name; drop", ["name"], %{"x" => 1}] do
         render_click(view, "toggle_sort", %{"by" => by})
         assert people_names(view) == ~w(Alice Bob Carol Dave Erin)
       end
@@ -417,6 +417,10 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLiveTest do
 
       render_click(view, "sort_form", %{"sort_dir" => "desc"})
       assert people_names(view) == ~w(Bob Carol Dave Alice Erin)
+
+      # A new column keeps the direction: the selector shows it beside the field.
+      render_click(view, "sort_form", %{"sort_by" => "name"})
+      assert people_names(view) == ~w(Erin Dave Carol Bob Alice)
     end
 
     test "a sort field or direction outside the whitelist changes nothing", %{view: view} do
@@ -1100,7 +1104,27 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLiveTest do
     end
   end
 
+  describe "time display" do
+    # Without `live` core's time_ago is the server's text, which never moves.
+    test "only the live times carry core's TimeAgo hook", %{view: view} do
+      hooked = view |> doc() |> LazyHTML.query(~s|time[phx-hook="TimeAgo"]|)
+
+      assert LazyHTML.attribute(hooked, "id") == ["demo-time-now", "demo-time-minutes"]
+      assert has_element?(view, "#demo-time-minutes", "5m ago")
+      assert has_element?(view, "time:not([phx-hook])", "3d ago")
+    end
+  end
+
   describe "draggable list" do
+    test "items can be moved by keyboard, and lift after a hold on touch", %{view: view} do
+      assert has_element?(
+               view,
+               ~s|#demo-draggable[data-sortable-keyboard="true"][data-sortable-touch-delay="250"]|
+             )
+
+      assert has_element?(view, ~s|#demo-draggable .sortable-item[tabindex="0"]|, "Item 1")
+    end
+
     defp item_labels(view),
       do: texts(view, "#demo-draggable span") |> Enum.filter(&(&1 =~ "Item"))
 

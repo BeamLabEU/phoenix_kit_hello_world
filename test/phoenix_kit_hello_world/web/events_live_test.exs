@@ -109,13 +109,18 @@ defmodule PhoenixKitHelloWorld.Web.EventsLiveTest do
       assert has_element?(view, "#entry-#{mine.uuid}", "hello_world.demo_event")
       assert has_element?(view, "#entry-#{mine.uuid}", "source: showcase_button")
 
+      # Core's colours, the ones /admin/activity gives the same entry.
+      assert has_element?(view, "#entry-#{mine.uuid} .badge-sm.badge-ghost", mine.action)
+      assert has_element?(view, "#entry-#{mine.uuid} .badge-xs.badge-warning", "manual")
+      assert has_element?(view, "#entry-#{mine.uuid}", "System")
+
+      # Core's <.time_ago live>: the hook keeps the text current, since a
+      # stream row is not rendered again.
       assert has_element?(
                view,
-               "#entry-#{mine.uuid} .#{PhoenixKit.Activity.action_badge_color(mine.action)}"
+               ~s|time#entry-#{mine.uuid}-time[phx-hook="TimeAgo"][data-locale="en"]|,
+               "ago"
              )
-
-      assert has_element?(view, "#entry-#{mine.uuid}", "System")
-      assert has_element?(view, "#entry-#{mine.uuid}", "just now")
 
       assert has_element?(
                view,

@@ -68,8 +68,8 @@ defmodule PhoenixKitHelloWorld.MixProject do
   # PHOENIX_KIT_AI_PATH=../phoenix_kit_ai. Unset => the published pin, so
   # mix hex.publish is unaffected.
   #
-  # <APP>_FLOOR=1 resolves exactly the requirement's floor (`>= 3.14.1 and …`
-  # becomes `== 3.14.1`). mix.lock pins core at the floor so the suite proves
+  # <APP>_FLOOR=1 resolves exactly the requirement's floor (`>= 3.15.0 and …`
+  # becomes `== 3.15.0`). mix.lock pins core at the floor so the suite proves
   # the code against the oldest core it admits; a plain `mix deps.update --all`
   # moves it off. Update with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`
   # instead (test/core_pin_conformance_test.exs fails on a lock off the floor).
@@ -96,10 +96,10 @@ defmodule PhoenixKitHelloWorld.MixProject do
   defp deps do
     [
       # PhoenixKit provides the Module behaviour and Settings API.
-      # Floor 3.15.0, ceiling open through every
-      # core 3.x (see test/core_pin_conformance_test.exs).
-      # 3.15.0 is the first core with `PhoenixKit.Migrations.ModuleChain`, the shared
-      # migration-version reader `PhoenixKit<Module>.Migrations` goes through.
+      # Floor 3.15.0 (the ecosystem-wide minimum), ceiling open through every
+      # core 3.x (see test/core_pin_conformance_test.exs). It is the first core
+      # with what this module uses: `PhoenixKit.Migrations.ModuleChain` (the
+      # migration template), `PhoenixKitWeb.SortParams` and `<.time_ago live>`.
       pk_dep(:phoenix_kit, ">= 3.15.0 and < 4.0.0"),
       # Build MDEx's Rust NIF from source on OTP versions it ships no
       # compatible precompiled NIF for — same escape hatch core's mix.exs

@@ -36,9 +36,9 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
   import PhoenixKitWeb.Components.Core.Icon, only: [icon: 1]
   import PhoenixKitWeb.Components.Core.Pagination, only: [load_more: 1]
   import PhoenixKitWeb.Components.Core.Select, only: [select: 1]
+  import PhoenixKitWeb.Components.Core.TimeDisplay, only: [time_ago: 1]
 
   alias PhoenixKit.Activity
-  alias PhoenixKit.Utils.Date, as: UtilsDate
   alias PhoenixKit.Utils.Routes
   alias PhoenixKit.Utils.Values
   alias PhoenixKitHelloWorld.Paths
@@ -161,7 +161,7 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
 
   defp load_next_page(socket) do
     result =
-      PhoenixKit.Activity.list(
+      Activity.list(
         module: "hello_world",
         page: socket.assigns.page,
         per_page: @per_page,
@@ -291,9 +291,10 @@ defmodule PhoenixKitHelloWorld.Web.EventsLive do
               <% end %>
             </div>
 
-            <%!-- Time --%>
+            <%!-- Time. `live`: a stream row is not rendered again, so without the
+                 hook a feed left open would say "just now" for hours. --%>
             <div class="text-xs text-base-content/50 min-w-[70px] text-right">
-              {UtilsDate.ago(entry.inserted_at)}
+              <.time_ago id={"#{dom_id}-time"} datetime={entry.inserted_at} live />
             </div>
 
             <%!-- Detail link --%>

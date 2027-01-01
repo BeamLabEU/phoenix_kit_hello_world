@@ -139,9 +139,9 @@ end
 defp deps do
   [
     # Compound form: a patch-precise floor and an open ceiling. A
-    # three-segment `~> 3.14.1` means `< 3.15.0` and makes `mix deps.get`
+    # three-segment `~> 3.15.0` means `< 3.16.0` and makes `mix deps.get`
     # unsolvable for any host on a newer core minor.
-    {:phoenix_kit, ">= 3.14.1 and < 4.0.0"},
+    {:phoenix_kit, ">= 3.15.0 and < 4.0.0"},
     {:phoenix_live_view, "~> 1.1"},
     {:gettext, "~> 1.0"}
   ]
@@ -149,7 +149,7 @@ end
 ```
 
 Set the `phoenix_kit` floor to the oldest core release that has everything your
-module calls — never below 3.14.1, the ecosystem-wide minimum — and raise it in the same change that starts using something
+module calls — never below 3.15.0, the ecosystem-wide minimum — and raise it in the same change that starts using something
 newer — a function, a component, or a single component attribute. A host on an
 older core otherwise fails at compile time or, worse, at render.
 
@@ -472,7 +472,7 @@ For versions that actually run, read `phoenix_kit_boards` (single table) or
 
 ## Available callbacks
 
-The full table of `PhoenixKit.Module` callbacks at this template's 3.14.1
+The full table of `PhoenixKit.Module` callbacks at this template's 3.15.0
 floor (required or not, whether this template implements it, what it does)
 is in the moduledoc of
 `PhoenixKitHelloWorld` (`lib/phoenix_kit_hello_world.ex`, also on HexDocs).
@@ -1519,7 +1519,7 @@ a manual "Load more" fallback button, and no JS of its own. Others you get the
 same way: `PkDialog` (`<.modal>`), `RowMenu` (`<.table_row_menu>`),
 `BulkSelectScope` (`<.bulk_select_scope>`), `SearchPicker`
 (`<.search_picker>`), `TableCardView` (`<.table_default toggleable>`),
-`TimeAgo` (`<.time_ago>`) and the sortable hooks behind `<.draggable_list>`.
+`TimeAgo` (`<.time_ago live>`, which needs an `id`) and the sortable hooks behind `<.draggable_list>`.
 The Components page of this module exercises each one.
 
 ### Otherwise: ship a prebuilt bundle and declare it with `js_sources/0`
@@ -1632,7 +1632,7 @@ has to work under it. Core's guide is `guides/content-security-policy.md`.
 What a module does about it:
 
 **An inline `<style>` or `<script>` carries the page's nonce**, read from
-core's `PhoenixKitWeb.CSP` (in core since 3.10.0, below this template's 3.14.1
+core's `PhoenixKitWeb.CSP` (in core since 3.10.0, below this template's 3.15.0
 floor, so it is called directly):
 
 ```heex
@@ -1777,7 +1777,7 @@ If your module won't work without another module, add it to `mix.exs`. Mix enfor
 # mix.exs
 defp deps do
   [
-    {:phoenix_kit, ">= 3.14.1 and < 4.0.0"},
+    {:phoenix_kit, ">= 3.15.0 and < 4.0.0"},
     {:phoenix_kit_billing, "~> 0.21"}  # hard requirement
   ]
 end
@@ -2939,7 +2939,7 @@ end
 2. Make sure the phoenix_kit dep is the Hex requirement, in the compound form, and not a `path:`:
 
 ```elixir
-{:phoenix_kit, ">= 3.14.1 and < 4.0.0"}  # not path: "../phoenix_kit"
+{:phoenix_kit, ">= 3.15.0 and < 4.0.0"}  # not path: "../phoenix_kit"
 ```
 
 This template never writes a `path:` tuple at all: `pk_dep/3` in its `mix.exs`
@@ -2975,7 +2975,7 @@ No config needed — auto-discovery handles the rest.
 9. **Paths** must go through `Routes.path/1` — never use relative paths in templates
 10. **JS hooks** come from core, or ship as a prebuilt bundle declared by `js_sources/0` with namespaced hook names — never from an inline `<script>`
 11. **User-facing strings** go through your own Gettext backend in the macro form, and every shipped locale's `.po` is filled in the same change
-12. **The `phoenix_kit` pin** is the compound form (`>= x.y.z and < 4.0.0`), with the floor at the oldest core that has everything you call (3.14.1 at the lowest)
+12. **The `phoenix_kit` pin** is the compound form (`>= x.y.z and < 4.0.0`), with the floor at the oldest core that has everything you call (3.15.0 at the lowest)
 13. **No inline event handlers, and a nonce on every inline `<style>` / `<script>`**, read from core's `PhoenixKitWeb.CSP` — see [Content-Security-Policy](#content-security-policy)
 
 ## License

@@ -37,28 +37,18 @@ defmodule PhoenixKitHelloWorld.MigrationTemplateTest do
     end
   end
 
-  # The template is comments, so the compiler never checks the core API it calls.
-  # While the core floor has no `ModuleChain`, every copy says which core it needs;
-  # once the floor has it, the functions must exist and the note must go. A local
-  # core (`PHOENIX_KIT_PATH`) may be newer than the floor, so the note may stay.
-  @module_chain PhoenixKit.Migrations.ModuleChain
-  @needs_newer_core ~r/needs a core\s+(# )?newer than 3\.14\.1/
+  # The template is comments, so the compiler never checks the core API it calls:
+  # every function it names must exist at the core floor, which `mix.lock` resolves.
+  test "core's ModuleChain has every function the template calls" do
+    called =
+      for path <- ["lib/phoenix_kit_hello_world/migrations.ex", "README.md"],
+          [_call, name] <- Regex.scan(~r/\bModuleChain\.([a-z_]+!?)\(/, File.read!(path)),
+          uniq: true,
+          do: String.to_atom(name)
 
-  test "the template says it needs a newer core exactly while the floor lacks ModuleChain" do
-    noted? = fn path -> File.read!(path) =~ @needs_newer_core end
-    paths = ["lib/phoenix_kit_hello_world/migrations.ex", "README.md", "AGENTS.md"]
+    assert Enum.sort(called) == [:migrated_version, :migrated_version_runtime, :version_comment]
 
-    if Code.ensure_loaded?(@module_chain) do
-      for {name, arity} <- [migrated_version: 3, migrated_version_runtime: 3, version_comment: 3] do
-        assert function_exported?(@module_chain, name, arity)
-      end
-
-      if is_nil(System.get_env("PHOENIX_KIT_PATH")) do
-        assert Enum.filter(paths, noted?) == [],
-               "the core floor has ModuleChain now: remove the \"needs a core newer than\" note"
-      end
-    else
-      assert Enum.reject(paths, noted?) == []
-    end
+    assert Code.ensure_loaded?(PhoenixKit.Migrations.ModuleChain)
+    for name <- called, do: assert(function_exported?(PhoenixKit.Migrations.ModuleChain, name, 3))
   end
 end

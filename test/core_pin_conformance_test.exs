@@ -5,8 +5,8 @@ defmodule PhoenixKitHelloWorld.CorePinConformanceTest do
   Guards the `:phoenix_kit` requirement against being re-narrowed to a single
   core MINOR, and against a local path override reaching a commit.
 
-  The trap is the three-segment form: `~> 3.14.1` expands to
-  `>= 3.14.1 and < 3.15.0`, so no 3.15 or later core satisfies it. The breakage
+  The trap is the three-segment form: `~> 3.15.0` expands to
+  `>= 3.15.0 and < 3.16.0`, so no 3.16 or later core satisfies it. The breakage
   lands on CONSUMERS, never here — a host depending on both this module and a
   newer core minor gets an unsolvable dependency set and `mix deps.get` fails
   outright, with no degraded mode. Nothing else in this repo's own test run
@@ -74,6 +74,19 @@ defmodule PhoenixKitHelloWorld.CorePinConformanceTest do
       Re-pin it with `PHOENIX_KIT_FLOOR=1 mix deps.get` (and update other deps
       with `PHOENIX_KIT_FLOOR=1 mix deps.update --all`), then run the suite.
       """
+    end
+  end
+
+  # Copies of the README's deps block are how a new module gets its floor, so the
+  # docs must name the floor mix.exs has. `README.md` and `AGENTS.md` write the
+  # requirement out in several places and a floor raise used to miss some.
+  test "README.md and AGENTS.md state the requirement mix.exs has" do
+    for path <- ["README.md", "AGENTS.md"] do
+      stated =
+        ~r/>= \d+\.\d+\.\d+ and < \d+\.\d+\.\d+/ |> Regex.scan(File.read!(path)) |> List.flatten()
+
+      assert stated != [], "#{path} no longer states the :phoenix_kit requirement"
+      assert Enum.uniq(stated) == [committed_requirement()], "#{path} states another core floor"
     end
   end
 

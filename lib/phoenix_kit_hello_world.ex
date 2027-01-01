@@ -136,7 +136,7 @@ defmodule PhoenixKitHelloWorld do
   | `sign_in_credentials/2`      | No        | no   | Counts or ends this module's own ways to sign a user in   |
   | `encrypted_columns/0`        | No        | no   | Own encrypted columns, for `integrations.rotate_key`      |
 
-  That is every callback of core 3.14.1, this module's floor. A callback a later
+  That is every callback of core 3.15.0, this module's floor. A callback a later
   core adds is optional too; a module using one raises its floor to that release.
 
   Further integrations are **duck-typed** — plain functions another package

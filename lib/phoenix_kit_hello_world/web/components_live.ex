@@ -95,6 +95,7 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
   alias PhoenixKitHelloWorld.Paths
   alias PhoenixKitWeb.Actor
   alias PhoenixKitWeb.Components.Core.DateNav
+  alias PhoenixKitWeb.SortParams
   alias PhoenixKitWeb.TableColumns
 
   @valid_demo_tabs ~w(overview activity settings)
@@ -120,11 +121,9 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
 
   @people_by_id Map.new(@demo_people, &{&1.id, &1})
 
-  # The sort fields a client may ask for. A hardcoded map, never
-  # `String.to_existing_atom/1` on the parameter.
-  @sortable %{"name" => :name, "role" => :role, "status" => :status}
-
-  @sort_dirs %{"asc" => :asc, "desc" => :desc}
+  # The sort fields a client may ask for. `SortParams` matches the parameter
+  # against this list and never makes an atom from it.
+  @sortable ~w(name role status)a
 
   @row_actions ~w(view archive)
 
@@ -287,13 +286,10 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
 
   # ── Table: sort, search, row menu ────────────────────────────────
 
-  def handle_event("toggle_sort", %{"by" => by}, socket) when is_map_key(@sortable, by) do
-    field = Map.fetch!(@sortable, by)
-
-    {:noreply,
-     socket
-     |> assign(:table_sort, next_sort(socket.assigns.table_sort, field))
-     |> assign_table_rows()}
+  # A `by` outside the list leaves the sort as it was.
+  def handle_event("toggle_sort", %{"by" => by}, socket) do
+    sort = SortParams.toggle(socket.assigns.table_sort, by, @sortable)
+    {:noreply, socket |> assign(:table_sort, sort) |> assign_table_rows()}
   end
 
   def handle_event("search_people", %{"search" => query}, socket) when is_binary(query) do
@@ -425,19 +421,17 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
   # ── Table: sort selector, page size ──────────────────────────────
 
   # `<.sort_selector>` sends only the control that changed; the other half
-  # comes from the assigns, never from the DOM.
+  # comes from the assigns, never from the DOM. `field/3` and `dir/2` rather
+  # than `parse/3`, which would start a newly chosen column ascending.
   def handle_event("sort_form", params, socket) do
     %{by: by, dir: dir} = socket.assigns.table_sort
-    by_param = params["sort_by"] || Atom.to_string(by)
-    dir_param = params["sort_dir"] || Atom.to_string(dir)
 
-    with %{^by_param => field} <- @sortable,
-         %{^dir_param => direction} <- @sort_dirs do
-      {:noreply,
-       socket |> assign(:table_sort, %{by: field, dir: direction}) |> assign_table_rows()}
-    else
-      _ -> {:noreply, socket}
-    end
+    sort = %{
+      by: SortParams.field(params["sort_by"], @sortable, by),
+      dir: SortParams.dir(params["sort_dir"], dir)
+    }
+
+    {:noreply, socket |> assign(:table_sort, sort) |> assign_table_rows()}
   end
 
   def handle_event("change_per_page", %{"per_page" => value}, socket) when is_binary(value) do
@@ -610,10 +604,6 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
     end
     |> Enum.concat()
   end
-
-  # Same column again flips the direction; a new column starts ascending.
-  defp next_sort(%{by: field, dir: :asc}, field), do: %{by: field, dir: :desc}
-  defp next_sort(_sort, field), do: %{by: field, dir: :asc}
 
   defp assign_table_rows(socket) do
     %{demo_people: people, table_search: search, table_sort: %{by: by, dir: dir}} = socket.assigns
@@ -1444,15 +1434,24 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
   end
 
   defp time_display_section(assigns) do
+    # Whole seconds: core counts from the truncated clock, so a fraction here
+    # would read one unit short ("4m ago" for five minutes).
+    assigns = assign(assigns, :now, DateTime.utc_now(:second))
+
     ~H"""
     <.showcase_section
       title={gettext("Time display")}
-      description={gettext("time_ago, which updates itself in the browser, and age_badge.")}
+      description={gettext("time_ago, which with live updates itself in the browser, and age_badge.")}
     >
       <div class="flex flex-wrap items-center gap-4 text-sm">
-        <.time_ago datetime={DateTime.utc_now()} class="font-mono" />
-        <.time_ago datetime={DateTime.add(DateTime.utc_now(), -300, :second)} class="font-mono" />
-        <.time_ago datetime={DateTime.add(DateTime.utc_now(), -3, :day)} class="font-mono" />
+        <.time_ago id="demo-time-now" datetime={@now} live class="font-mono" />
+        <.time_ago
+          id="demo-time-minutes"
+          datetime={DateTime.add(@now, -300, :second)}
+          live
+          class="font-mono"
+        />
+        <.time_ago datetime={DateTime.add(@now, -3, :day)} class="font-mono" />
       </div>
       <div class="flex flex-wrap items-center gap-2 mt-3">
         <span class="text-sm text-base-content/60">{gettext("Age badges:")}</span>
@@ -1463,9 +1462,12 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
       </div>
       <:snippet>
         <code>{~s|<.time_ago datetime={@record.inserted_at} />|}</code>
+        <code>{~s|<.time_ago id={"time-" <> @record.uuid} datetime={@record.inserted_at} live />|}</code>
         <code>{~s|<.age_badge days={5} />|}</code>
         <p class="text-xs text-base-content/50">
-          {gettext("time_ago uses core's TimeAgo hook for live updates.")}
+          {gettext(
+            "Without live the text is what it was when the server rendered it. With live, core's TimeAgo hook keeps it current in the page's language; a hook needs an element id, so live requires one."
+          )}
         </p>
       </:snippet>
     </.showcase_section>
@@ -2069,7 +2071,8 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
         <code>{~s|    </.table_default_row>|}</code>
         <code>{~s|  </.table_default_body>|}</code>
         <code>{~s|</.table_default>|}</code>
-        <code>{~s|def handle_event("toggle_sort", %{"by" => by}, socket)  # map `by` through a fixed whitelist|}</code>
+        <code>{~s|def handle_event("toggle_sort", %{"by" => by}, socket) do|}</code>
+        <code>{~s|  sort = PhoenixKitWeb.SortParams.toggle(socket.assigns.sort, by, ~w(name role)a)  # the fields that may sort|}</code>
         <p class="text-xs text-base-content/50">
           {gettext(
             "sort is a map with by and dir; a header click sends toggle_sort with the field name. The sort selector above the table sends sort_form with only the control that changed — read the other half from your assigns. The search box sends its event with the text under the search key, debounced. toolbar_primary holds the page's create button in the far-right corner. The card and table toggle is remembered in the browser."
@@ -2652,6 +2655,8 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
         on_reorder="reorder_items"
         layout={:list}
         cols={1}
+        keyboard
+        touch_delay={250}
       >
         <:item :let={item}>
           <div class="flex items-center gap-2 p-3 bg-base-100 rounded border border-base-300 cursor-move">
@@ -2661,13 +2666,18 @@ defmodule PhoenixKitHelloWorld.Web.ComponentsLive do
         </:item>
       </.draggable_list>
       <:snippet>
-        <code>{~s|<.draggable_list id="..." items={@items} on_reorder="reorder" layout={:list} cols={1}>|}</code>
+        <code>{~s|<.draggable_list id="..." items={@items} on_reorder="reorder" layout={:list} cols={1} keyboard touch_delay={250}>|}</code>
         <code>{~s|  <:item :let={item}>...</:item>|}</code>
         <code>{~s|</.draggable_list>|}</code>
         <code>{~s|def handle_event("reorder", %{"ordered_ids" => ids}, socket)|}</code>
         <p class="text-xs text-base-content/50">
           {gettext(
             "Accept a reorder only when the ids are exactly a permutation of the ones you rendered. The drag behaviour comes from a core hook."
+          )}
+        </p>
+        <p class="text-xs text-base-content/50">
+          {gettext(
+            "With keyboard an item takes the focus and moves with the arrow keys, Home and End, sending the same event. With touch_delay a finger has to rest on an item before it lifts, so a swipe still scrolls the page."
           )}
         </p>
       </:snippet>
